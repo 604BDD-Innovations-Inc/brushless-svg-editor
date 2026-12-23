@@ -1,0 +1,83 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Colour tokens: the same HSL values as Brushless src/app/globals.css. */
+@layer base {
+  :root {
+    --background: 0 0% 98%;
+    --foreground: 0 0% 3.9%;
+    --accent: 174 100% 40%;
+    --accent-foreground: 165 100% 3%;
+    --surface-background: 0 0% 95%;
+    --sections: 0 0% 3.9%;
+    --muted-foreground: 0 0% 45.1%;
+    --destructive: 0 83% 58%;
+    --destructive-foreground: 0 0% 96.1%;
+  }
+  * {
+    @apply border-stone-200;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Instrument Sans", system-ui, sans-serif;
+  }
+}
+
+/* Copied from Brushless globals.css: the checkerboard behind the artwork. */
+@layer utilities {
+  .bg-transparent-assets {
+    background-image: url("/images/assets/png-background-transparent-1.webp");
+    background-size: cover;
+  }
+}
+
+/* Copied from Brushless globals.css: the outline drawn on a hovered or selected path. */
+@layer utilities {
+  .stroke-hover,
+  .stroke-active {
+    stroke-width: 3;
+
+    @apply overflow-clip relative stroke-accent;
+  }
+}
+
+/* Copied from Brushless globals.css: the Reduce Colours slider. */
+@layer utilities {
+  .input-range-slider {
+    -webkit-appearance: none;
+    appearance: none;
+
+    @apply cursor-pointer overflow-hidden w-full outline-none rounded-2xl;
+  }
+  .input-range-slider::-webkit-slider-runnable-track {
+    @apply h-5 bg-sections rounded-2xl;
+  }
+  .input-range-slider::-moz-range-track {
+    @apply h-5 bg-sections rounded-2xl;
+  }
+  .input-range-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    box-shadow: -407px 0 0 400px;
+
+    @apply appearance-none size-5 bg-accent border-2 border-accent rounded-full shadow-accent;
+  }
+  .input-range-slider::-moz-range-thumb {
+    box-shadow: -407px 0 0 400px;
+
+    @apply appearance-none size-5 bg-accent border border-accent rounded-full shadow-accent;
+  }
+}
+
+/* The upload screen (new in this copy), in the Brushless brand. */
+.intake {
+  --paper: #fcf9f2;
+  --plum: #2b1a22;
+  --terracotta: #d17b36;
+  background: var(--paper);
+  color: var(--plum);
+}
+.intake h1 {
+  font-family: "Fraunces", Georgia, serif;
+}

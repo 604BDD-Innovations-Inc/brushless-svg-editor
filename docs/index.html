@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Brushless SVG Editor: project report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root {
+    --paper: #fcf9f2;
+    --paper-2: #f4eee2;
+    --plum: #2b1a22;
+    --ink: #3b2a31;
+    --muted: #7a6a70;
+    --rule: #e5dccb;
+    --accent: #d17b36;
+    --accent-soft: #f6e3d2;
+    --teal: #00ccb8;
+    --serif: "Fraunces", Georgia, serif;
+    --sans: "Instrument Sans", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.62 var(--sans); }
+  a { color: var(--accent); }
+  .wrap { display: grid; grid-template-columns: 260px minmax(0, 1fr); max-width: 1320px; margin: 0 auto; }
+  nav.toc { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 32px 18px 40px 28px; border-right: 1px solid var(--rule); font-size: 14px; }
+  nav.toc .brand { font: 600 13px var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--accent); margin-bottom: 18px; }
+  nav.toc ol { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+  nav.toc li { margin: 2px 0; }
+  nav.toc a { color: var(--ink); text-decoration: none; display: block; padding: 3px 8px; border-radius: 6px; }
+  nav.toc a:hover { background: var(--paper-2); }
+  nav.toc .part { margin: 16px 0 4px 8px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  main { padding: 48px 56px 120px; min-width: 0; }
+  header.cover { padding: 24px 0 40px; border-bottom: 1px solid var(--rule); margin-bottom: 24px; }
+  .eyebrow { font: 600 12px var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--accent); }
+  h1 { font: 600 52px/1.08 var(--serif); color: var(--plum); margin: 14px 0 18px; letter-spacing: -.01em; }
+  h2 { font: 600 34px/1.15 var(--serif); color: var(--plum); margin: 72px 0 8px; padding-top: 8px; }
+  h3 { font: 600 22px/1.3 var(--serif); color: var(--plum); margin: 36px 0 8px; }
+  h4 { font: 600 16px var(--sans); color: var(--plum); margin: 22px 0 6px; }
+  .num { color: var(--accent); margin-right: 10px; }
+  .lede { font-size: 20px; color: var(--ink); max-width: 760px; }
+  p, li { max-width: 780px; }
+  .kicker { color: var(--muted); font-size: 15px; margin-top: -2px; }
+  code, kbd { font: 14px var(--mono); background: var(--paper-2); padding: 1px 6px; border-radius: 5px; color: var(--plum); }
+  pre { font: 13.5px/1.55 var(--mono); background: #241820; color: #f3e9e0; padding: 18px 20px; border-radius: 12px; overflow-x: auto; max-width: 900px; }
+  pre .c { color: #b39aa5; }
+  pre .k { color: #f0a76a; }
+  pre .s { color: #9fd8b5; }
+  table { border-collapse: collapse; margin: 14px 0 22px; font-size: 15px; max-width: 900px; width: 100%; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-weight: 600; color: var(--plum); background: var(--paper-2); }
+  td code { font-size: 13px; }
+  .box { background: #fff; border: 1px solid var(--rule); border-radius: 14px; padding: 20px 22px; margin: 18px 0 24px; max-width: 900px; }
+  .eg { border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 12px 12px 0; padding: 14px 18px; margin: 16px 0 22px; max-width: 860px; }
+  .eg b:first-child { color: var(--accent); text-transform: uppercase; font-size: 12px; letter-spacing: .12em; display: block; margin-bottom: 4px; }
+  .note { border-left: 4px solid var(--plum); background: var(--paper-2); border-radius: 0 12px 12px 0; padding: 12px 18px; margin: 16px 0; max-width: 860px; }
+  .warn { border-left: 4px solid #c0503a; background: #fbe9e4; border-radius: 0 12px 12px 0; padding: 12px 18px; margin: 16px 0; max-width: 860px; }
+  figure { margin: 22px 0 28px; max-width: 900px; }
+  figure img, figure video { width: 100%; border-radius: 12px; border: 1px solid var(--rule); display: block; background: #fff; }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 900px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 900px; }
+  .demo { background: #fff; border: 1px solid var(--rule); border-radius: 16px; padding: 18px 20px 20px; margin: 22px 0 30px; max-width: 900px; box-shadow: 0 1px 0 var(--rule); }
+  .demo .tag { display: inline-block; font: 600 11px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: #fff; background: var(--accent); padding: 3px 9px; border-radius: 99px; margin-bottom: 10px; }
+  .demo h4 { margin-top: 0; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 10px 0; font-size: 14px; }
+  button.b { font: 500 14px var(--sans); background: var(--plum); color: var(--paper); border: 0; padding: 7px 14px; border-radius: 99px; cursor: pointer; }
+  button.b.ghost { background: transparent; color: var(--plum); border: 1px solid var(--plum); }
+  button.b:disabled { opacity: .35; cursor: default; }
+  button.b.on { background: var(--accent); }
+  input[type=range] { accent-color: var(--accent); }
+  .mono { font-family: var(--mono); font-size: 13px; }
+  .pill { display: inline-block; font-size: 12px; padding: 2px 9px; border-radius: 99px; background: var(--paper-2); color: var(--plum); margin: 2px 4px 2px 0; }
+  .steps { counter-reset: st; list-style: none; padding: 0; }
+  .steps > li { counter-increment: st; position: relative; padding-left: 44px; margin: 12px 0; }
+  .steps > li::before { content: counter(st); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--plum); color: var(--paper); font: 600 14px/30px var(--sans); text-align: center; }
+  .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; border: 1px solid rgba(0,0,0,.15); }
+  details { background: #fff; border: 1px solid var(--rule); border-radius: 12px; padding: 12px 18px; margin: 10px 0; max-width: 900px; }
+  details summary { cursor: pointer; font-weight: 600; color: var(--plum); }
+  .slide { display: grid; grid-template-columns: 48px 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--rule); max-width: 900px; }
+  .slide .n { font: 600 28px var(--serif); color: var(--accent); }
+  .slide b { color: var(--plum); }
+  /* mini editor */
+  #me { display: grid; grid-template-columns: 1fr 230px; gap: 14px; }
+  #me .stage { background: #d3d3d3; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  #me .canvas { background: #fafafa; padding: 8px; border-radius: 6px; }
+  #me svg.art { width: 100%; max-width: 440px; display: block; }
+  #me svg.art path { cursor: pointer; }
+  #me svg.art path.hover, #me svg.art path.sel { stroke: var(--teal); stroke-width: 3; }
+  #me .dock { background: #fafafa; border-radius: 10px; padding: 6px; display: flex; gap: 4px; }
+  #me .dock button { border: 0; background: transparent; padding: 6px 10px; border-radius: 7px; font: 500 13px var(--sans); cursor: pointer; color: var(--plum); }
+  #me .dock button.on { background: rgba(43,26,34,.14); }
+  #me .side { background: #fafafa; border-radius: 12px; padding: 10px; font-size: 13px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  #me .layers { max-height: 220px; overflow-y: auto; }
+  #me .layer { display: flex; align-items: center; gap: 8px; padding: 3px 6px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; }
+  #me .layer.sel { background: rgba(0,204,184,.15); border-color: var(--teal); }
+  #me .pal { display: flex; flex-wrap: wrap; gap: 5px; }
+  #me .pal span { width: 22px; height: 22px; border-radius: 4px; border: 1px solid #ddd; cursor: pointer; }
+  #me .reduce { background: #fafafa; border-radius: 10px; padding: 8px 14px; width: 100%; max-width: 440px; text-align: center; font-size: 13px; }
+  #me .reduce input { width: 100%; }
+  #me pre.store { font-size: 11.5px; padding: 10px 12px; margin: 0; max-height: 200px; }
+  .stacks { display: flex; gap: 12px; }
+  .stacks div { flex: 1; }
+  .stacks .cell { height: 10px; border-radius: 3px; background: var(--accent); margin-top: 3px; }
+  .stacks .cell.r { background: var(--plum); }
+  @media (max-width: 980px) {
+    .wrap { grid-template-columns: 1fr; }
+    nav.toc { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--rule); }
+    main { padding: 28px 20px 80px; }
+    #me, .grid2, .grid3 { grid-template-columns: 1fr; }
+    h1 { font-size: 38px; }
+  }
+  @media print {
+    nav.toc { display: none; }
+    .wrap { display: block; }
+    .demo { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc">
+  <div class="brand">Brushless · SVG Editor</div>
+  <ol>
+    <li><a href="#start">How to use this report</a></li>
+    <li><a href="#s1">1. The project on one page</a></li>
+    <div class="part">Part A · SVG basics</div>
+    <li><a href="#s2">2. Pixels and vectors</a></li>
+    <li><a href="#s3">3. An SVG file is text</a></li>
+    <li><a href="#s4">4. Coordinates and the viewBox</a></li>
+    <li><a href="#s5">5. The path element</a></li>
+    <li><a href="#s6">6. Fill, stroke and paint order</a></li>
+    <li><a href="#s7">7. Colour: hex, RGB and LAB</a></li>
+    <li><a href="#s8">8. SVG in the browser: the DOM</a></li>
+    <li><a href="#s9">9. React and app state</a></li>
+    <li><a href="#s10">10. Tracing: picture to SVG</a></li>
+    <div class="part">Part B · How we built it</div>
+    <li><a href="#s11">11. Architecture</a></li>
+    <li><a href="#s12">12. Getting the SVG in</a></li>
+    <li><a href="#s13">13. Preparing the SVG</a></li>
+    <li><a href="#s14">14. The store</a></li>
+    <li><a href="#s15">15. Drawing the canvas</a></li>
+    <li><a href="#s16">16. The tools</a></li>
+    <li><a href="#s17">17. Reduce colours (k-means)</a></li>
+    <li><a href="#s18">18. Undo and redo</a></li>
+    <li><a href="#s19">19. Export</a></li>
+    <li><a href="#s20">20. Try it: mini editor</a></li>
+    <div class="part">Part C · Design</div>
+    <li><a href="#s21">21. The design</a></li>
+    <div class="part">Part D · Evidence and next steps</div>
+    <li><a href="#s22">22. Testing</a></li>
+    <li><a href="#s23">23. Known limits and bugs</a></li>
+    <li><a href="#s24">24. The code package</a></li>
+    <li><a href="#s25">25. Presentation outline</a></li>
+    <li><a href="#s26">26. Viva questions</a></li>
+    <li><a href="#s27">27. Glossary</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="cover" id="start">
+  <div class="eyebrow">Internship project report · Brushless · December 2026</div>
+  <h1>The Brushless SVG Editor</h1>
+  <p class="lede">A browser tool that opens vector artwork and lets you recolour, erase and simplify it one shape at a time. This report explains SVG from zero, then shows how the editor is built, file by file.</p>
+  <h4>How to use this report</h4>
+  <ul>
+    <li><b>Part A</b> teaches the basics: pixels, vectors, SVG code, paths, colour, the DOM, React state and tracing. Each idea has a worked example and most have a demo you can play with.</li>
+    <li><b>Part B</b> walks through the real editor code in the order the data flows: file in, shapes prepared, tools, undo, export.</li>
+    <li><b>Part C</b> explains the design: the layout, colours, icons and screen sizes.</li>
+    <li><b>Part D</b> has the test results, known bugs, how to run the code, a slide-by-slide presentation outline, likely viva questions and a glossary.</li>
+  </ul>
+  <p class="kicker">All demos run in this page. No internet connection is needed except for the fonts. Code references look like <code>src/utils/svg/reduce.ts</code>. They point to files in the code package (section 24), which keeps the same paths as the Brushless codebase.</p>
+</header>
+
+<!-- ============================== 1 ============================== -->
+<h2 id="s1"><span class="num">1</span>The project on one page</h2>
+<p class="kicker">What it is, who uses it, and what it is made of.</p>
+
+<figure>
+  <img src="img/editor-editor.jpg" alt="The SVG editor with a dragon illustration loaded, layers panel on the right and tool dock at the bottom">
+  <figcaption>The editor with a sample illustration loaded. Left: export. Centre: the canvas. Right: colour picker and the list of layers (one per shape). Bottom: the tool dock.</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:190px">Question</th><th>Answer</th></tr>
+  <tr><td>What does it do?</td><td>It opens an SVG (vector image) and splits it into its shapes. The user can select shapes, change their colours, delete them, cut the number of colours, turn the art black and white, then download the result as SVG or PNG.</td></tr>
+  <tr><td>Where is it live?</td><td>On brushless.ai as a free tool at <code>/svg-edit</code>. The editor itself opens at <code>/svg-editor/[timestamp]</code>. Logged-in users also reach it from "Edit" on their generated images and history.</td></tr>
+  <tr><td>Who uses it?</td><td>Marketers and designers who generated an illustration and want to fix one colour or remove one part without opening Illustrator or Figma.</td></tr>
+  <tr><td>Main idea</td><td>An SVG is a list of shapes. Each shape has a colour. If the editor keeps a table of <i>shape id → colour</i>, every tool becomes a small change to that table.</td></tr>
+  <tr><td>Built with</td><td>Next.js 15 (React 19), TypeScript, Zustand (state), Tailwind CSS (styling), react-colorful (colour picker), skmeans (k-means clustering), the <code>color</code> library (colour maths), image-tracer-ts and SVGO (tracing and cleaning), Recraft on fal.ai (server tracing for the free tool).</td></tr>
+  <tr><td>Size</td><td>About 40 source files, roughly 3,000 lines of TypeScript for the editor itself.</td></tr>
+</table>
+
+<h3>The seven tools</h3>
+<figure>
+  <img src="img/prod-tool-icons.png" alt="Illustrated tool icons: pencil, eraser, colour gauge, paint bucket, magnifier">
+  <figcaption>The tool artwork used on the brushless.ai page for the editor (production asset).</figcaption>
+</figure>
+<table>
+  <tr><th>Tool</th><th>What the user does</th><th>What changes in the data</th></tr>
+  <tr><td>Cursor</td><td>Clicks a shape to select it (hold Ctrl/⌘ to select more).</td><td>The list of selected shape ids.</td></tr>
+  <tr><td>Eraser</td><td>Clicks or drags across shapes to delete them.</td><td>The shape is removed from the SVG and from every table.</td></tr>
+  <tr><td>Eyedropper</td><td>Clicks a shape to pick up its colour.</td><td>The "current colour". The tool then switches to Fill.</td></tr>
+  <tr><td>Fill bucket</td><td>Clicks or drags across shapes to paint them.</td><td>Those shapes' entries in the colour table.</td></tr>
+  <tr><td>Magnifier</td><td>Shows a 2× round lens under the pointer.</td><td>Nothing. It only helps with small shapes.</td></tr>
+  <tr><td>Reduce colours</td><td>Drags a slider to merge similar colours.</td><td>Many colours are replaced by a few "average" colours (k-means).</td></tr>
+  <tr><td>Black &amp; white</td><td>Confirms a dialog.</td><td>The art is drawn to pixels, traced again in greys, and the editor restarts with it.</td></tr>
+</table>
+
+<!-- ============================== PART A ============================== -->
+<h2 id="s2"><span class="num">2</span>Pixels and vectors</h2>
+<p class="kicker">Two ways to store a picture. The editor only works because SVG is the second way.</p>
+
+<p>A computer stores a picture in one of two ways.</p>
+<ul>
+  <li><b>Raster (pixels).</b> The picture is a grid of small squares. Each square stores one colour. PNG, JPG and WebP are raster formats.</li>
+  <li><b>Vector (shapes).</b> The picture is a list of instructions such as "draw a circle here, this big, in this colour". SVG is a vector format.</li>
+</ul>
+
+<div class="eg"><b>Worked example</b>
+A red circle, 200 px across, on a white square.
+<ul>
+  <li>As a PNG: 200 × 200 = 40,000 pixels. Each pixel stores 4 numbers (red, green, blue, alpha). That is 160,000 numbers before compression.</li>
+  <li>As an SVG: one line of text, <code>&lt;circle cx="100" cy="100" r="100" fill="red"/&gt;</code>. That is about 50 characters.</li>
+</ul>
+If you enlarge the PNG 10 times, each pixel becomes a 10 × 10 block and the edge looks like stairs. If you enlarge the SVG 10 times, the browser draws the circle again at the new size, so the edge stays smooth.</div>
+
+<div class="demo">
+  <span class="tag">Demo</span>
+  <h4>Zoom in: pixels against shapes</h4>
+  <div class="controls">Zoom <input type="range" id="zoomR" min="1" max="12" value="1" step="0.5"> <span id="zoomV" class="mono">1×</span></div>
+  <div class="grid2">
+    <div><div style="height:260px;overflow:hidden;border:1px solid var(--rule);border-radius:10px;display:flex;align-items:center;justify-content:center;background:#fff"><canvas id="rasterC" width="32" height="32" style="image-rendering:pixelated;width:64px;height:64px"></canvas></div><p class="kicker">Raster: 32 × 32 pixels. Zoom shows the squares.</p></div>
+    <div><div style="height:260px;overflow:hidden;border:1px solid var(--rule);border-radius:10px;display:flex;align-items:center;justify-content:center;background:#fff"><svg id="vecS" viewBox="0 0 32 32" width="64" height="64"><circle cx="16" cy="16" r="12" fill="#d17b36"/><path d="M9 17l5 5 9-11" fill="none" stroke="#2b1a22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><p class="kicker">Vector: one circle and one path. Zoom stays sharp.</p></div>
+  </div>
+</div>
+
+<p><b>Why this matters for the editor.</b> In a raster file, a "shape" does not exist. There are only coloured squares. In an SVG every shape is a separate element with its own colour. So the editor can point at one shape and change it. This is the whole basis of the product.</p>
+
+<!-- ============================== 3 ============================== -->
+<h2 id="s3"><span class="num">3</span>An SVG file is text</h2>
+<p class="kicker">SVG means Scalable Vector Graphics. It is written in XML, a tag language like HTML.</p>
+
+<p>Open any <code>.svg</code> file in a text editor and you see code. The browser reads the code and draws it.</p>
+<pre><span class="k">&lt;svg</span> xmlns=<span class="s">"http://www.w3.org/2000/svg"</span> viewBox=<span class="s">"0 0 200 120"</span><span class="k">&gt;</span>
+  <span class="k">&lt;rect</span>   x=<span class="s">"0"</span> y=<span class="s">"0"</span> width=<span class="s">"200"</span> height=<span class="s">"120"</span> fill=<span class="s">"#9FD3E6"</span><span class="k">/&gt;</span>   <span class="c">&lt;!-- sky --&gt;</span>
+  <span class="k">&lt;circle</span> cx=<span class="s">"160"</span> cy=<span class="s">"30"</span> r=<span class="s">"16"</span> fill=<span class="s">"#F7C948"</span><span class="k">/&gt;</span>                   <span class="c">&lt;!-- sun --&gt;</span>
+  <span class="k">&lt;path</span>   d=<span class="s">"M0 120 L70 40 L140 120 Z"</span> fill=<span class="s">"#7A8CA5"</span><span class="k">/&gt;</span>         <span class="c">&lt;!-- mountain --&gt;</span>
+<span class="k">&lt;/svg&gt;</span></pre>
+
+<table>
+  <tr><th>Word</th><th>Meaning</th><th>Example</th></tr>
+  <tr><td>Element (tag)</td><td>One thing to draw, written in angle brackets.</td><td><code>&lt;circle .../&gt;</code></td></tr>
+  <tr><td>Attribute</td><td>A setting on an element, written <code>name="value"</code>.</td><td><code>r="16"</code> sets the radius to 16.</td></tr>
+  <tr><td>Root element</td><td>The outer <code>&lt;svg&gt;</code> that holds everything.</td><td><code>&lt;svg viewBox="0 0 200 120"&gt;</code></td></tr>
+  <tr><td>Child</td><td>An element inside another element.</td><td>The <code>rect</code> is a child of <code>svg</code>.</td></tr>
+</table>
+
+<div class="demo">
+  <span class="tag">Demo</span>
+  <h4>Edit the code, see the picture</h4>
+  <p class="kicker">Change a number or a colour in the box. The picture updates as you type. Try <code>r="16"</code> → <code>r="40"</code>, or <code>#F7C948</code> → <code>#ff3366</code>.</p>
+  <div class="grid2">
+    <textarea id="codeT" spellcheck="false" style="width:100%;height:220px;font:13px/1.5 var(--mono);padding:12px;border-radius:10px;border:1px solid var(--rule);background:#241820;color:#f3e9e0"></textarea>
+    <div id="codeOut" style="border:1px solid var(--rule);border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;padding:10px;min-height:220px"></div>
+  </div>
+  <p id="codeErr" class="kicker" style="color:#c0503a"></p>
+</div>
+
+<!-- ============================== 4 ============================== -->
+<h2 id="s4"><span class="num">4</span>Coordinates and the viewBox</h2>
+<p class="kicker">Where things are drawn, and how the drawing is scaled to the screen.</p>
+
+<p>SVG uses a grid of coordinates. The point <code>(0, 0)</code> is the <b>top-left</b> corner. <code>x</code> grows to the right. <code>y</code> grows <b>downwards</b>. This is the opposite of school graphs, where y grows upwards.</p>
+<p>The <code>viewBox</code> attribute says which part of that grid to show. It has four numbers: <code>min-x min-y width height</code>. The browser stretches that window to fill the space the SVG gets on the page.</p>
+
+<div class="eg"><b>Worked example</b>
+The SVG has <code>viewBox="0 0 100 100"</code> and is shown 400 px wide on the page.
+<ul>
+  <li>Scale = 400 ÷ 100 = <b>4</b>. One SVG unit becomes 4 screen pixels.</li>
+  <li>A circle at <code>cx="25"</code> appears 25 × 4 = 100 px from the left edge.</li>
+  <li>Change the viewBox to <code>"0 0 50 50"</code>: the window is now half the size, scale = 400 ÷ 50 = 8. Everything looks 2× bigger and you only see the top-left quarter. This is how zoom works in SVG.</li>
+</ul></div>
+
+<div class="demo">
+  <span class="tag">Demo</span>
+  <h4>Move and resize the viewBox window</h4>
+  <div class="controls">
+    min-x <input type="range" id="vbx" min="0" max="200" value="0">
+    min-y <input type="range" id="vby" min="0" max="120" value="0">
+    width <input type="range" id="vbw" min="40" max="400" value="400">
+  </div>
+  <p class="mono" id="vbLabel"></p>
+  <div class="grid2">
+    <div><p class="kicker">The whole drawing (orange box = the viewBox window)</p><svg viewBox="0 0 400 240" style="width:100%;border:1px solid var(--rule);border-radius:10px;background:#fff" id="vbFull"></svg></div>
+    <div><p class="kicker">What the user sees</p><svg viewBox="0 0 400 240" style="width:100%;border:1px solid var(--rule);border-radius:10px;background:#fff" id="vbView"></svg></div>
+  </div>
+</div>
+
+<p><b>In the editor:</b> traced files from Recraft used to come back with a square <code>viewBox="0 0 2048 2048"</code> even when the picture was tall. The production server fixes this before the editor sees it (<code>restore-aspect.ts</code>, section 12). The editor also adds a viewBox when a file only has <code>width</code> and <code>height</code> (section 15).</p>
+
+<!-- ============================== 5 ============================== -->
+<h2 id="s5"><span class="num">5</span>The path element</h2>
+<p class="kicker">Almost every shape in a real illustration is a &lt;path&gt;. The editor only edits paths.</p>
+
+<p>A <code>&lt;path&gt;</code> draws any outline. Its shape is in the <code>d</code> attribute ("data"). The <code>d</code> text is a list of commands for an imaginary pen. Each command is one letter followed by numbers.</p>
+
+<table>
+  <tr><th>Command</th><th>Name</th><th>What the pen does</th><th>Example</th></tr>
+  <tr><td><code>M x y</code></td><td>Move to</td><td>Lifts the pen and puts it at (x, y). Draws nothing.</td><td><code>M10 80</code></td></tr>
+  <tr><td><code>L x y</code></td><td>Line to</td><td>Draws a straight line to (x, y).</td><td><code>L90 80</code></td></tr>
+  <tr><td><code>H x</code> / <code>V y</code></td><td>Horizontal / vertical line</td><td>A straight line that changes only x or only y.</td><td><code>H150</code></td></tr>
+  <tr><td><code>Q cx cy x y</code></td><td>Quadratic curve</td><td>A curve to (x, y), pulled towards one control point.</td><td><code>Q50 10 90 80</code></td></tr>
+  <tr><td><code>C c1x c1y c2x c2y x y</code></td><td>Cubic Bézier curve</td><td>A curve to (x, y), shaped by two control points.</td><td><code>C30 10 70 10 90 80</code></td></tr>
+  <tr><td><code>A ...</code></td><td>Arc</td><td>Part of an ellipse.</td><td><code>A20 20 0 0 1 50 50</code></td></tr>
+  <tr><td><code>Z</code></td><td>Close</td><td>A straight line back to the start of this outline.</td><td><code>Z</code></td></tr>
+</table>
+<p>A capital letter uses <b>absolute</b> coordinates (from the top-left of the drawing). A small letter uses <b>relative</b> coordinates (from where the pen is now). <code>l10 0</code> means "10 to the right of here".</p>
+
+<div class="eg"><b>Worked example</b>
+<code>M20 100 L60 20 L100 100 Z</code> draws a triangle:
+<ol>
+  <li><code>M20 100</code>: put the pen at the bottom-left corner (20, 100).</li>
+  <li><code>L60 20</code>: line up to the top point (60, 20).</li>
+  <li><code>L100 100</code>: line down to the bottom-right (100, 100).</li>
+  <li><code>Z</code>: line back to (20, 100). The outline is closed, so it can be filled.</li>
+</ol></div>
+
+<h3>Bézier curves</h3>
+<p>A cubic Bézier curve starts at the pen, ends at the end point, and is "pulled" by two control points. The curve does not usually pass through the control points. It leaves the start towards the first control point and arrives at the end from the direction of the second one. Tracing programs (section 10) describe every curved edge in an illustration this way.</p>
+<p>The maths: for a value <code>t</code> that goes from 0 to 1, the point on the curve is
+<code>B(t) = (1−t)³·P0 + 3(1−t)²t·P1 + 3(1−t)t²·P2 + t³·P3</code>.
+At <code>t = 0</code> this is P0 (the start). At <code>t = 1</code> it is P3 (the end). In between, the four points are mixed with weights that always add up to 1.</p>
+<div class="eg"><b>Worked example</b>
+P0 = (0, 100), P1 = (0, 0), P2 = (100, 0), P3 = (100, 100). At t = 0.5 each weight is 0.125, 0.375, 0.375, 0.125.
+<br>x = 0.125·0 + 0.375·0 + 0.375·100 + 0.125·100 = <b>50</b>
+<br>y = 0.125·100 + 0.375·0 + 0.375·0 + 0.125·100 = <b>25</b>
+<br>So the middle of the curve is at (50, 25): halfway across, and well above the straight line between the ends (y = 100).</div>
+
+<div class="demo">
+  <span class="tag">Demo</span>
+  <h4>Drag the control points</h4>
+  <p class="kicker">Drag the orange dots (control points) and the dark dots (start and end). The <code>d</code> text updates. Press "Draw it" to watch the pen draw the path.</p>
+  <svg id="bz" viewBox="0 0 400 220" style="width:100%;max-width:640px;background:#fff;border:1px solid var(--rule);border-radius:10px;touch-action:none"></svg>
+  <div class="controls"><button class="b" id="bzDraw">Draw it</button> <span class="mono" id="bzD"></span></div>
+</div>
+
+<!-- ============================== 6 ============================== -->
+<h2 id="s6"><span class="num">6</span>Fill, stroke and paint order</h2>
+<p class="kicker">How a shape gets its colour, and which shape is on top.</p>
+<ul>
+  <li><b>fill</b> is the colour inside the outline. <code>fill="#E56048"</code>.</li>
+  <li><b>stroke</b> is the colour of the outline itself, and <b>stroke-width</b> is how thick it is.</li>
+  <li><b>Paint order:</b> SVG draws elements from top to bottom of the file. A later element covers an earlier one. There is no "z-index" in SVG. The first path in a file is usually the background.</li>
+</ul>
+<div class="eg"><b>Worked example</b>
+In the sample dragon, <code>path0</code> is a square that covers the whole 1440 × 1440 drawing in <span class="swatch" style="background:#FBE6D7"></span> <code>#FBE6D7</code>. It is the background. If you erase <code>path0</code>, the checkerboard behind the drawing shows through. If you fill <code>path0</code> with blue, the whole background turns blue, because every other path is drawn after it, on top.</div>
+<div class="note"><b>Why the editor uses stroke for selection:</b> when you select a shape, the editor adds a CSS class that gives it a 3-unit teal stroke (<code>.stroke-active</code> in <code>globals.css</code>). The fill is not touched, so the colour you see is still the true colour. Before export, these classes are removed, so the outline never ends up in the file.</div>
+
+<!-- ============================== 7 ============================== -->
+<h2 id="s7"><span class="num">7</span>Colour: hex, RGB and LAB</h2>
+<p class="kicker">The editor compares colours to merge similar ones. That needs a good idea of "similar".</p>
+
+<h3>RGB and hex</h3>
+<p>A screen makes every colour from red, green and blue light. Each part goes from 0 (off) to 255 (full). A <b>hex code</b> writes the three numbers in base 16: <code>#RRGGBB</code>.</p>
+<div class="eg"><b>Worked example</b>
+<code>#E56048</code> → <code>E5</code> = 14×16 + 5 = <b>229</b> red, <code>60</code> = 6×16 + 0 = <b>96</b> green, <code>48</code> = 4×16 + 8 = <b>72</b> blue. So <span class="swatch" style="background:#E56048"></span> is rgb(229, 96, 72): a lot of red, some green and blue, which gives a warm orange-red.</div>
+
+<h3>Distance between two colours</h3>
+<p>Treat a colour as a point in 3D space and measure the straight-line distance:
+<code>d = √((r₁−r₂)² + (g₁−g₂)² + (b₁−b₂)²)</code>.
+The problem: human eyes do not see RGB distances equally. A change of 20 in green looks bigger than a change of 20 in blue.</p>
+
+<h3>LAB</h3>
+<p><b>CIELAB</b> ("LAB") is a colour space designed so that equal distances look like equal differences to a person.</p>
+<ul>
+  <li><b>L</b> is lightness: 0 is black, 100 is white.</li>
+  <li><b>a</b> goes from green (negative) to red (positive).</li>
+  <li><b>b</b> goes from blue (negative) to yellow (positive).</li>
+</ul>
+<p>The distance between two LAB colours is called <b>ΔE</b> (delta E). As a rough guide, ΔE below 2 is hard to see, and ΔE above 10 is clearly a different colour. The editor's Reduce Colours tool groups colours by LAB distance (<code>euclidienDistanceLAB</code> in <code>src/utils/palette/utils.ts</code>). The conversion uses the <code>color</code> library: <code>Color(hex).lab().array()</code>.</p>
+
+<div class="demo">
+  <span class="tag">Demo</span>
+  <h4>RGB distance against LAB distance</h4>
+  <p class="kicker">Pick two colours, or try a preset. Both pairs in the presets are the same RGB distance apart, but they do not look equally different.</p>
+  <div class="controls">
+    <input type="color" id="c1" value="#00b400"> <input type="color" id="c2" value="#00c800">
+    <button class="b ghost" id="pg">Two greens</button>
+    <button class="b ghost" id="pb">Two blues</button>
+  </div>
+  <div style="display:flex;gap:0;max-width:420px;height:70px;border-radius:10px;overflow:hidden;border:1px solid var(--rule)"><div id="cw1" style="flex:1"></div><div id="cw2" style="flex:1"></div></div>
+  <p class="mono" id="cdist" style="margin-top:12px"></p>
+</div>
+
+<!-- ============================== 8 ============================== -->
+<h2 id="s8"><span class="num">8</span>SVG in the browser: the DOM</h2>
+<p class="kicker">How code can find a shape, read its colour and react to a click.</p>
+<p>When the browser loads a page, it turns the HTML (and any SVG inside it) into a tree of objects in memory. This tree is the <b>DOM</b> (Document Object Model). JavaScript can read and change the DOM, and the screen updates.</p>
+<table>
+  <tr><th>Task</th><th>JavaScript</th><th>Used in the editor</th></tr>
+  <tr><td>Turn SVG text into a DOM tree without showing it</td><td><code>new DOMParser().parseFromString(text, "image/svg+xml")</code></td><td>Preparing the file (<code>SvgEditContainer.tsx</code>)</td></tr>
+  <tr><td>Find all paths</td><td><code>svg.querySelectorAll("path")</code></td><td>Everywhere</td></tr>
+  <tr><td>Read or set a colour</td><td><code>path.getAttribute("fill")</code>, <code>path.setAttribute("fill", "#fff")</code></td><td>Canvas, tools</td></tr>
+  <tr><td>Delete a shape</td><td><code>path.remove()</code></td><td>Eraser (<code>handleDeletePath</code>)</td></tr>
+  <tr><td>React to a click</td><td><code>path.addEventListener("click", fn)</code>; inside <code>fn</code>, <code>event.target</code> is the clicked path</td><td>Cursor, Eyedropper</td></tr>
+  <tr><td>Turn the tree back into text</td><td><code>svg.outerHTML</code> or <code>new XMLSerializer().serializeToString(svg)</code></td><td>Undo snapshots, export</td></tr>
+  <tr><td>Size of a shape</td><td><code>path.getBBox()</code> → <code>{x, y, width, height}</code></td><td>Layer thumbnails (<code>SvgPathPreview.tsx</code>)</td></tr>
+</table>
+
+<div class="demo">
+  <span class="tag">Demo</span>
+  <h4>Click a shape: what the code sees</h4>
+  <div class="grid2">
+    <svg id="domS" viewBox="0 0 200 120" style="width:100%;background:#fff;border:1px solid var(--rule);border-radius:10px;cursor:pointer">
+      <path id="sky" d="M0 0H200V120H0Z" fill="#9FD3E6"/>
+      <path id="sun" d="M144 30a16 16 0 1 0 32 0a16 16 0 1 0 -32 0Z" fill="#F7C948"/>
+      <path id="mountain" d="M0 120L70 40L140 120Z" fill="#7A8CA5"/>
+      <path id="hill" d="M60 120Q130 70 200 105V120Z" fill="#5DAA5A"/>
+    </svg>
+    <pre id="domOut" style="margin:0;font-size:12.5px">// click a shape on the left</pre>
+  </div>
+</div>
+
+<!-- ============================== 9 ============================== -->
+<h2 id="s9"><span class="num">9</span>React and app state</h2>
+<p class="kicker">The few React ideas you need to read the editor code.</p>
+<ul>
+  <li><b>Component.</b> A function that returns a piece of the screen. <code>ToolMenu</code>, <code>Layering</code> and <code>SvgCanvas</code> are components.</li>
+  <li><b>Props.</b> Inputs passed into a component, like function arguments. <code>&lt;SvgCanvas aspectRatio="square" /&gt;</code>.</li>
+  <li><b>State.</b> Data that can change. When state changes, React runs the component again and updates the screen.</li>
+  <li><b>useEffect.</b> "Run this code after the screen updates, whenever these values change." The editor uses effects to attach click handlers to the SVG and to push colours into it.</li>
+  <li><b>Store.</b> One shared box of state that many components read. The editor uses <b>Zustand</b>, a small store library. Any component can call <code>useSvgEditStore()</code> and get the same data.</li>
+</ul>
+<div class="eg"><b>Worked example</b>
+The colour picker (right panel) and the fill-bucket tool (bottom dock) are far apart in the component tree. Both need the "current colour". Without a store, the colour would have to be passed down through every component in between. With the store, both components read <code>selectedColor</code> from <code>useSvgEditStore</code>. When the eyedropper calls <code>setSelectedColor("#F4A75C")</code>, both update at once.</div>
+<pre><span class="c">// src/store/SvgStore.ts (shortened)</span>
+<span class="k">export const</span> useSvgEditStore = create&lt;IStateSvgEditor&gt;((set) =&gt; ({
+  selectedColor: <span class="s">"#040404"</span>,
+  setSelectedColor: (selectedColor) =&gt; set({ selectedColor }),
+  pathColors: {},
+  setPathColors: (pathColors) =&gt; set({ pathColors }),
+  <span class="c">// ... 14 more fields, see section 14</span>
+}));</pre>
+
+<!-- ============================== 10 ============================== -->
+<h2 id="s10"><span class="num">10</span>Tracing: picture to SVG</h2>
+<p class="kicker">How a PNG or JPG, which has no shapes, becomes an SVG with shapes.</p>
+<p><b>Tracing</b> (also called vectorising) turns a raster image into vector paths. The editor needs it because users often start from a PNG. Most tracers follow the same four steps:</p>
+<ol class="steps">
+  <li><b>Reduce the colours.</b> A photo can have 100,000 different colours. The tracer picks a small palette, for example 12 colours, and gives every pixel the nearest one (colour quantisation).</li>
+  <li><b>Split into layers.</b> For each palette colour, make a black-and-white mask: "is this pixel this colour, yes or no?"</li>
+  <li><b>Find the outlines.</b> Walk around the edge of each yes-region and record the corner points (contour tracing).</li>
+  <li><b>Smooth the outlines.</b> Replace the staircase of pixel corners with straight lines and Bézier curves that stay within an error margin (curve fitting). Each region becomes one <code>&lt;path&gt;</code> with the palette colour as its fill.</li>
+</ol>
+
+<div class="demo">
+  <span class="tag">Demo</span>
+  <h4>Tracing, step by step</h4>
+  <div class="controls">
+    <button class="b" data-ts="0">1. Pixels</button>
+    <button class="b ghost" data-ts="1">2. Fewer colours</button>
+    <button class="b ghost" data-ts="2">3. Layers</button>
+    <button class="b ghost" data-ts="3">4. Outlines → paths</button>
+  </div>
+  <div class="grid2">
+    <svg id="trS" viewBox="0 0 160 160" style="width:100%;max-width:400px;background:#fff;border:1px solid var(--rule);border-radius:10px"></svg>
+    <div id="trTxt" style="font-size:15px"></div>
+  </div>
+</div>
+
+<h3>Two tracers in production</h3>
+<table>
+  <tr><th></th><th>Recraft (server)</th><th>image-tracer-ts (browser)</th></tr>
+  <tr><td>Used by</td><td>The free <code>/svg-edit</code> and <code>/image-vectorizer</code> pages</td><td>The Black &amp; White tool, and "Edit as SVG" from a user's history or results</td></tr>
+  <tr><td>Where it runs</td><td>fal.ai model <code>fal-ai/recraft/vectorize</code>, called from a Next.js server action</td><td>In the user's browser (JavaScript), file <code>src/utils/conversion/image.ts</code></td></tr>
+  <tr><td>Cost</td><td>About $0.01 per image, paid by Brushless</td><td>Free</td></tr>
+  <tr><td>Quality</td><td>An AI model; clean shapes</td><td>Classic algorithm (the four steps above)</td></tr>
+  <tr><td>Needs a key?</td><td>Yes, a fal.ai key on the server</td><td>No</td></tr>
+</table>
+<p>The editor-friendly settings for the browser tracer are in <code>vectorizeImageData</code>: merge similar colours over 5 rounds, drop colours under 2% of pixels, at most 12 colours, drop shapes with an outline under 15 px, allow 3 px of error on lines and curves, and blur by 1 px first to remove noise. After tracing, <b>SVGO</b> (an SVG optimiser) merges paths that have exactly the same fill and shortens the path data. <b>Why:</b> fewer paths make the editor faster and the layer list shorter.</p>
+<div class="eg"><b>Measured</b>
+A 289 × 400 px illustration traced with these settings (in Node, outside the browser): the tracer produced 2,814 paths in 0.1 s. SVGO's merge step cut that to 175 paths in 0.1 s. So the merge step removes about 94% of the paths. Section 23 (item 10) explains a problem seen when testing PNG upload in the browser.</div>
+
+<!-- ============================== PART B ============================== -->
+<h2 id="s11"><span class="num">11</span>Architecture</h2>
+<p class="kicker">The parts of the editor and how data moves between them.</p>
+
+<div class="demo">
+  <span class="tag">Diagram</span>
+  <h4>Components and the store</h4>
+  <p class="kicker">Press "Play a click" to follow what happens when the user selects a shape and changes its colour.</p>
+  <svg id="arch" viewBox="0 0 860 430" style="width:100%;background:#fff;border:1px solid var(--rule);border-radius:10px">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#7a6a70"/></marker></defs>
+    <g font-family="Instrument Sans, sans-serif" font-size="13">
+      <rect x="20" y="20" width="200" height="54" rx="10" fill="#f4eee2" stroke="#e5dccb"/><text x="120" y="43" text-anchor="middle" font-weight="600" fill="#2b1a22">/svg-edit page</text><text x="120" y="61" text-anchor="middle" fill="#7a6a70">upload + trace</text>
+      <rect x="20" y="96" width="200" height="54" rx="10" fill="#f4eee2" stroke="#e5dccb"/><text x="120" y="119" text-anchor="middle" font-weight="600" fill="#2b1a22">/svg-editor/[slug]</text><text x="120" y="137" text-anchor="middle" fill="#7a6a70">reads the query string</text>
+      <rect x="290" y="96" width="250" height="54" rx="10" fill="#2b1a22"/><text x="415" y="119" text-anchor="middle" font-weight="600" fill="#fcf9f2">SvgEditContainer</text><text x="415" y="137" text-anchor="middle" fill="#e5dccb">fetch → parse → fill the store</text>
+      <rect x="610" y="96" width="230" height="54" rx="10" fill="#d17b36"/><text x="725" y="119" text-anchor="middle" font-weight="600" fill="#fff">useSvgEditStore</text><text x="725" y="137" text-anchor="middle" fill="#fff">Zustand: the one source of data</text>
+      <rect x="40" y="250" width="170" height="54" rx="10" fill="#fff" stroke="#2b1a22"/><text x="125" y="273" text-anchor="middle" font-weight="600" fill="#2b1a22">NavbarMenu</text><text x="125" y="291" text-anchor="middle" fill="#7a6a70">export, save</text>
+      <rect x="240" y="250" width="170" height="54" rx="10" fill="#fff" stroke="#2b1a22"/><text x="325" y="273" text-anchor="middle" font-weight="600" fill="#2b1a22">SvgCanvas</text><text x="325" y="291" text-anchor="middle" fill="#7a6a70">draws the SVG</text>
+      <rect x="440" y="250" width="170" height="54" rx="10" fill="#fff" stroke="#2b1a22"/><text x="525" y="273" text-anchor="middle" font-weight="600" fill="#2b1a22">ToolMenu</text><text x="525" y="291" text-anchor="middle" fill="#7a6a70">7 tools</text>
+      <rect x="640" y="250" width="190" height="54" rx="10" fill="#fff" stroke="#2b1a22"/><text x="735" y="273" text-anchor="middle" font-weight="600" fill="#2b1a22">Layering</text><text x="735" y="291" text-anchor="middle" fill="#7a6a70">picker, palette, layers</text>
+      <rect x="240" y="350" width="170" height="54" rx="10" fill="#fff" stroke="#e5dccb" stroke-dasharray="4 3"/><text x="325" y="373" text-anchor="middle" font-weight="600" fill="#2b1a22">&lt;svg&gt; in the DOM</text><text x="325" y="391" text-anchor="middle" fill="#7a6a70">#svgContainer svg</text>
+      <rect x="440" y="350" width="170" height="54" rx="10" fill="#fff" stroke="#e5dccb" stroke-dasharray="4 3"/><text x="525" y="373" text-anchor="middle" font-weight="600" fill="#2b1a22">utils/svg/*</text><text x="525" y="391" text-anchor="middle" fill="#7a6a70">undo, reduce, delete</text>
+    </g>
+    <g stroke="#7a6a70" stroke-width="1.5" fill="none" marker-end="url(#ah)">
+      <path d="M120 74V94"/><path d="M220 123H286"/><path d="M540 123H606"/>
+      <path d="M415 150V200H125V246"/><path d="M415 200H325V246"/><path d="M415 200H525V246"/><path d="M415 200H735V246"/>
+      <path d="M325 304V346"/><path d="M525 304V346"/>
+      <path d="M725 150V180" stroke-dasharray="3 3"/>
+    </g>
+    <text x="732" y="196" font-family="Instrument Sans" font-size="12" fill="#7a6a70">every component reads the store</text>
+    <circle id="archDot" r="9" fill="#00ccb8" opacity="0"/>
+    <text id="archMsg" x="20" y="222" font-family="Instrument Sans" font-size="14" font-weight="600" fill="#d17b36"></text>
+  </svg>
+  <div class="controls"><button class="b" id="archPlay">Play a click</button></div>
+</div>
+
+<h3>The key design decision: the DOM holds the picture, the store holds the facts</h3>
+<p>Most React apps describe the whole screen in JSX, and React builds the DOM. The editor does <b>not</b> do this for the artwork. A traced SVG can have hundreds of paths with very long <code>d</code> strings. Instead:</p>
+<ul>
+  <li>The full SVG text lives in the store as one string, <code>svgContent</code>.</li>
+  <li><code>ItemSvgCanvas</code> pastes it into a <code>div</code> with <code>innerHTML</code>.</li>
+  <li>Tools attach plain DOM event listeners to each <code>&lt;path&gt;</code>.</li>
+  <li>Colours live in a small table, <code>pathColors</code> (<i>path id → hex</i>). When it changes, an effect writes each colour back into the <code>fill</code> attributes.</li>
+</ul>
+<p><b>Good:</b> React never compares hundreds of large path elements, and the SVG keeps every attribute it came with. <b>Cost:</b> the code mixes React state with direct DOM changes, so some bugs come from the two getting out of step (section 23).</p>
+
+<table>
+  <tr><th>Folder (same as in Brushless)</th><th>What is in it</th></tr>
+  <tr><td><code>src/components/layouts/svg/containers/</code></td><td>The big blocks: <code>SvgEditContainer</code>, <code>SvgCanvas</code>, <code>Layering</code>, <code>LayerPath</code>, <code>LayerPalette</code>, <code>NavbarMenu</code></td></tr>
+  <tr><td><code>src/components/layouts/svg/tools/</code></td><td>One file per tool, plus <code>ToolMenu</code> and <code>TransientTool</code></td></tr>
+  <tr><td><code>src/components/layouts/svg/fragments/</code></td><td>Small parts: colour picker, layer row, thumbnail, magnifier lens, custom cursor, undo buttons, slider, tooltips</td></tr>
+  <tr><td><code>src/store/SvgStore.ts</code></td><td>The Zustand store</td></tr>
+  <tr><td><code>src/types/svgEditor.ts</code></td><td>TypeScript types: the tool list, the store shape, an undo snapshot</td></tr>
+  <tr><td><code>src/config/svgEditor.ts</code></td><td>Tool labels, shortcuts, icons, descriptions</td></tr>
+  <tr><td><code>src/utils/svg/</code></td><td><code>utils.ts</code> (fetch, delete, SVG→PNG), <code>undoRedo.ts</code>, <code>reduce.ts</code>, <code>optimize.ts</code></td></tr>
+  <tr><td><code>src/utils/palette/</code>, <code>src/utils/conversion/</code></td><td>k-means colour clustering, LAB conversion, the browser tracer</td></tr>
+</table>
+
+<!-- ============================== 12 ============================== -->
+<h2 id="s12"><span class="num">12</span>Getting the SVG in</h2>
+<p class="kicker">From "user drops a file" to "editor has SVG text".</p>
+
+<h3>Three doors into the editor</h3>
+<table>
+  <tr><th>Door</th><th>Input</th><th>How it becomes SVG</th></tr>
+  <tr><td>Free tool <code>/svg-edit</code></td><td>SVG, PNG, JPG, WebP, GIF, BMP, AVIF, HEIC, camera RAW</td><td>An SVG opens as it is. Anything else goes to Recraft on the server.</td></tr>
+  <tr><td>"Edit" on a generated image</td><td>The image from the generator</td><td>Browser tracer (<code>convertToSVGWithFallback</code>)</td></tr>
+  <tr><td>"Edit as SVG" in history</td><td>A saved image</td><td>Browser tracer; an image that is already SVG skips tracing</td></tr>
+</table>
+
+<h3>The new-tab hand-off</h3>
+<p>All three doors open the editor in a <b>new browser tab</b>. The code (<code>VectorizerService.tsx</code> and <code>utils/history/svg-editor.ts</code> in Brushless) does this in a careful order:</p>
+<ol class="steps">
+  <li><b>Open the tab first, at once</b>, at <code>/svg-editor?loadSvgEdit=true</code>. That page only shows a loading animation. <b>Why:</b> browsers block pop-ups unless they open in direct response to a click. Tracing takes seconds, and by then the click no longer counts. So the tab opens first and gets its address later.</li>
+  <li><b>Wait 400 ms</b> so the loading page can paint.</li>
+  <li><b>Trace</b> if needed. Wrap the SVG text in a <code>Blob</code> and make a <code>blob:</code> URL with <code>URL.createObjectURL</code>. A blob URL points to data held in the browser's memory. Tabs from the same site can read it.</li>
+  <li><b>Send the tab to</b> <code>/svg-editor/1734951234567?svgURL=blob:...&amp;colorMode=color&amp;aspectRatio=square&amp;...</code>. The number is <code>Date.now()</code>, so every session has its own address.</li>
+  <li><b>The editor page</b> reads the query string with <code>useSearchParams</code> and passes the values as props to <code>SvgEditContainer</code>, which is loaded with <code>ssr: false</code> (it uses <code>DOMParser</code>, which does not exist on the server).</li>
+</ol>
+<div class="note">The loading page shows a 404 if <code>?loadSvgEdit=true</code> is missing, so nobody lands on an empty editor by accident. In the code package the hand-off is simpler: the editor opens in the same tab, with the same props (section 24).</div>
+
+<h3>Raster files on the free tool: the Recraft path</h3>
+<p>This path is in the Brushless codebase, not in the code package, because it needs a paid server key. It is worth explaining because it shows careful input handling.</p>
+<ol class="steps">
+  <li><b>Browser pre-flight</b> (<code>utils/recraft/intake/prepare.ts</code>). Identify the file by MIME type, then by extension. Decode HEIC and RAW in the browser. Refuse files over 40 MB, or with a short side of 256 px or less. Re-encode anything over 4096 px a side, over 16 megapixels or over 4 MB, or not PNG/JPEG/WebP.</li>
+  <li><b>Server check</b> (<code>lib/recraft/validate.ts</code>). Do not trust the browser. Read the file's first bytes (its "magic number") to find the real type. Read the width and height from the file header. Refuse again if anything is wrong.</li>
+  <li><b>Call the model</b> <code>fal-ai/recraft/vectorize</code>, polling every 1 s, giving up after 90 s.</li>
+  <li><b>Sanitise</b> the returned SVG (<code>lib/recraft/sanitize.ts</code>). An SVG can contain <code>&lt;script&gt;</code> tags and event handlers, so a deny-list removes anything that could run code.</li>
+  <li><b>Restore the aspect ratio</b> (<code>lib/recraft/restore-aspect.ts</code>). Recraft draws into a square viewBox and marks the file <code>preserveAspectRatio="none"</code>. The server rescales the coordinates back to the picture's real shape.</li>
+  <li><b>Return the SVG text</b> and a plain-English error message for each failure type: "too small", "too large", "taking too long", and so on.</li>
+</ol>
+<div class="eg"><b>Worked example: the magic number</b>
+Every PNG starts with the same 8 bytes: <code>89 50 4E 47 0D 0A 1A 0A</code> (the middle three spell "PNG"). A JPEG starts with <code>FF D8 FF</code>. If someone renames <code>virus.exe</code> to <code>cat.png</code>, the browser may report the type as <code>image/png</code>, but the first bytes are <code>4D 5A</code> ("MZ", the Windows program header). The server reads the bytes and refuses the file.</div>
+
+<!-- ============================== 13 ============================== -->
+<h2 id="s13"><span class="num">13</span>Preparing the SVG</h2>
+<p class="kicker">SvgEditContainer turns raw SVG text into the tables every tool uses.</p>
+<p>Once the text arrives (<code>fetchSvg</code> downloads the blob URL and stores it as <code>originalSVGContent</code>), an effect in <code>SvgEditContainer.tsx</code> does this:</p>
+<pre><span class="k">const</span> svgDoc = <span class="k">new</span> DOMParser().parseFromString(originalSVGContent, <span class="s">"image/svg+xml"</span>);
+<span class="k">const</span> paths = svgDoc.querySelectorAll(<span class="s">"path"</span>);
+paths.forEach((path, index) =&gt; {
+  <span class="k">const</span> color = path.getAttribute(<span class="s">"fill"</span>) || <span class="s">"#000000"</span>;   <span class="c">// no fill attribute → black</span>
+  <span class="k">const</span> pathId = <span class="s">`path${index}`</span>;                         <span class="c">// path0, path1, ...</span>
+  initialColors[pathId] = color;
+  pathsArray.push(pathId);
+  path.setAttribute(<span class="s">"fill"</span>, color);
+  path.setAttribute(<span class="s">"id"</span>, pathId);                         <span class="c">// so tools can find it later</span>
+});
+setPathColors(initialColors);            <span class="c">// { path0: "#FBE6D7", path1: "#0D0D2B", ... }</span>
+setCurrentColorPalette(initialColors);
+setUniqueColors(Object.keys(getColorFrequency(Object.values(initialColors))));
+setSelectedColor(<span class="c">/* the first unique colour */</span>);
+setPathList(pathsArray);                 <span class="c">// ["path0", "path1", ...]</span>
+setSvgContent(svgDoc.documentElement.outerHTML);</pre>
+
+<div class="eg"><b>Worked example: the dragon sample</b>
+<table style="margin:8px 0 0">
+  <tr><th>After preparing</th><th>Value</th></tr>
+  <tr><td><code>pathList</code></td><td><code>["path0", "path1", … "path73"]</code>: 74 ids</td></tr>
+  <tr><td><code>pathColors.path0</code></td><td><span class="swatch" style="background:#FBE6D7"></span> <code>#FBE6D7</code> (the background square)</td></tr>
+  <tr><td><code>pathColors.path6</code></td><td><span class="swatch" style="background:#E56048"></span> <code>#E56048</code> (a wing)</td></tr>
+  <tr><td><code>uniqueColors</code></td><td>69 colours, in order of first appearance</td></tr>
+  <tr><td><code>selectedColor</code></td><td><code>#FBE6D7</code>, the first unique colour</td></tr>
+</table></div>
+<div class="note">Two details to know. (1) <b>Only <code>&lt;path&gt;</code> elements become layers.</b> A <code>&lt;circle&gt;</code> or <code>&lt;rect&gt;</code> is drawn but cannot be selected. Traced files contain only paths, so this is fine for Brushless's own output. (2) <code>getColorFrequency</code> counts how many paths use each colour, but <code>Object.keys</code> returns the colours in the order they were first seen, not by count.</div>
+
+<!-- ============================== 14 ============================== -->
+<h2 id="s14"><span class="num">14</span>The store</h2>
+<p class="kicker">Every field in <code>useSvgEditStore</code>, with an example value.</p>
+<table>
+  <tr><th>Field</th><th>Type</th><th>Meaning</th><th>Example</th></tr>
+  <tr><td><code>originalSVGContent</code></td><td>string</td><td>The SVG text as it arrived</td><td><code>"&lt;svg viewBox=…"</code></td></tr>
+  <tr><td><code>svgContent</code></td><td>string</td><td>The current SVG text, with ids and edits</td><td><code>"&lt;svg … id="path0"…"</code></td></tr>
+  <tr><td><code>pathList</code></td><td>string[]</td><td>Ids of the paths still in the drawing, in paint order</td><td><code>["path0","path1"]</code></td></tr>
+  <tr><td><code>pathColors</code></td><td>{id: hex}</td><td>The colour of every path. <b>The main table.</b></td><td><code>{path6:"#E56048"}</code></td></tr>
+  <tr><td><code>currentColorPalette</code></td><td>{id: hex}</td><td>A second copy of path colours, used by "apply palette"</td><td>same shape</td></tr>
+  <tr><td><code>uniqueColors</code></td><td>string[]</td><td>Each distinct colour once; drives the palette panel</td><td><code>["#FBE6D7","#0D0D2B"]</code></td></tr>
+  <tr><td><code>selectedPathIds</code></td><td>string[]</td><td>The selected paths</td><td><code>["path6"]</code></td></tr>
+  <tr><td><code>selectedColor</code></td><td>string</td><td>The colour in the picker and for the fill bucket</td><td><code>"#F4A75C"</code></td></tr>
+  <tr><td><code>toolActive</code></td><td>enum</td><td>Which tool is on</td><td><code>"fillbucket"</code></td></tr>
+  <tr><td><code>undoStack</code>, <code>redoStack</code></td><td>snapshot[]</td><td>Saved states for undo and redo (section 18)</td><td>length 3 and 0</td></tr>
+  <tr><td><code>colorMode</code></td><td>"color" | "binary"</td><td>"binary" after Black &amp; White; hides Reduce and B&amp;W</td><td><code>"color"</code></td></tr>
+  <tr><td><code>aspectRatio</code>, <code>style</code></td><td>enum</td><td>Passed in from the generator; used for canvas size and PNG size</td><td><code>"square"</code></td></tr>
+  <tr><td><code>originalColors</code>, <code>userColors</code></td><td>{}</td><td>Declared but not used by the current tools</td><td><code>{}</code></td></tr>
+</table>
+<p>Each field has a setter (<code>setPathColors</code>, …) and <code>resetState()</code> puts everything back to the start values. Black &amp; White uses that.</p>
+
+<!-- ============================== 15 ============================== -->
+<h2 id="s15"><span class="num">15</span>Drawing the canvas</h2>
+<p class="kicker"><code>SvgCanvas.tsx</code> sizes the frame. <code>ItemSvgCanvas.tsx</code> puts the SVG in it and keeps it in step with the store.</p>
+<h4>Effect 1: when <code>svgContent</code> changes</h4>
+<ol>
+  <li>Paste the SVG text into the container: <code>svgElement.innerHTML = svgContent</code>.</li>
+  <li>Read the size from the <code>viewBox</code>. If there is no viewBox, use <code>width</code>/<code>height</code> and <b>add</b> a viewBox <code>0 0 width height</code>, so the art can scale.</li>
+  <li>Work out the shape class with <code>calculateAspectRatio</code>, which divides width and height by their greatest common divisor.</li>
+</ol>
+<div class="eg"><b>Worked example</b> A file with width 1920 and height 1080: gcd(1920, 1080) = 120. 1920 ÷ 120 = 16 and 1080 ÷ 120 = 9, so the class is <code>aspect-[16/9]</code> and the frame is landscape.</div>
+<h4>Effect 2: when <code>pathColors</code> changes</h4>
+<p>For every path in the live SVG, set <code>fill</code> to <code>pathColors[id]</code>, remove the CSS classes, and save the result back as <code>svgContent</code>. <b>This is how every colour tool works:</b> the tool only edits the table, and this effect paints the table onto the picture.</p>
+<h4>Effect 3: when <code>selectedPathIds</code> changes</h4>
+<p>Add the class <code>stroke-active</code> to selected paths and remove it from the rest. The class gives a 3-unit teal stroke.</p>
+<h4>Loading state</h4>
+<p>While <code>svgContent</code> is empty, an animated gradient sits over the frame with "Please wait while we vectorise your image". It fades out (after a 1 s delay) once the SVG is in.</p>
+
+<!-- ============================== 16 ============================== -->
+<h2 id="s16"><span class="num">16</span>The tools</h2>
+<p class="kicker">Each tool is a React component that renders its button and, while active, attaches listeners to the paths.</p>
+<p>All tools follow one pattern. A <code>useEffect</code> runs when the tool becomes active. It finds every <code>path</code> in <code>#svg-container-component</code> and adds listeners. The effect's cleanup function removes them when the tool changes. Every tool button calls <code>setToolActive(name)</code> and clears the selection (<code>ButtonTool.tsx</code>).</p>
+
+<h3>Cursor (select)</h3>
+<p><code>CursorTool.tsx</code>. On click: read the path's <code>id</code> and <code>fill</code>. With Ctrl or ⌘ held, add or remove the id from <code>selectedPathIds</code>; otherwise make it the only selection. Set <code>selectedColor</code> to the path's colour, so the picker shows it.</p>
+<p>Recolouring then happens in the <b>colour picker</b> (<code>ColorPicker.tsx</code>, type "layering"). When the picker moves, it writes the new colour into <code>pathColors</code> for every selected id. Clicking a <b>palette swatch</b> (<code>ItemLayerPalette.tsx</code>) selects every path with that colour, so one picker move recolours all of them.</p>
+<div class="eg"><b>Worked example (from the test run)</b> After Reduce Colours left 3 colours, clicking the orange swatch selected <b>32 paths</b>. Typing <code>#2E86AB</code> into the picker changed all 32 to blue in one action.</div>
+
+<h3>Eraser</h3>
+<p><code>EraserTool.tsx</code>. Listens on the whole document for <code>mousedown</code>, <code>mousemove</code> and <code>mouseup</code>:</p>
+<ul>
+  <li><b>mousedown on a path</b>: save an undo snapshot, then delete the path. Start "dragging".</li>
+  <li><b>mousemove while dragging</b>: delete every path the pointer passes over. Only one undo snapshot is saved per drag, so one Ctrl+Z brings back the whole stroke.</li>
+  <li><b>mouseup</b>: stop dragging.</li>
+</ul>
+<p><code>handleDeletePath</code> (<code>utils/svg/utils.ts</code>) removes the element from the DOM, deletes the id from <code>pathColors</code>, <code>currentColorPalette</code> and <code>pathList</code>, and saves the new <code>svgContent</code>. The same file also handles the <kbd>Delete</kbd>/<kbd>Backspace</kbd> key: it deletes the selected path, unless the user is typing in a text box.</p>
+
+<h3>Eyedropper</h3>
+<p><code>EyeDropperTool.tsx</code>. On click: <code>setSelectedColor(path.fill)</code>, then <code>setToolActive(FILL_BUCKET)</code>. Pick a colour, then paint with it: two steps joined into one flow.</p>
+
+<h3>Fill bucket</h3>
+<p><code>FillBucketTool.tsx</code>. Same drag pattern as the eraser, but instead of deleting it sets <code>pathColors[id] = selectedColor</code>. While active, a small colour picker (type "tool") opens above the dock. That picker only changes <code>selectedColor</code>; it does not touch the selected paths.</p>
+
+<h3>Magnifier</h3>
+<p><code>MagnifierTool.tsx</code> and <code>MagnifierItem.tsx</code>. A toggle, not a mode. It works together with the eraser, eyedropper and fill bucket (<code>ConfToolsCompatibleWithMagnifier</code>). It draws a <b>second copy</b> of the canvas inside a 128 px circle that follows the pointer, scaled 2×.</p>
+<div class="eg"><b>Worked example: the lens maths</b>
+The canvas is 600 px wide and starts at x = 400 on screen. The pointer is at x = 550.
+<br>Relative position: relX = (550 − 400) ÷ 600 = <b>0.25</b>, a quarter of the way across.
+<br>The copy is scaled with <code>transform-origin: 25%</code> and <code>scale(2) translate(−12.5%, …)</code> (relX × 50%).
+<br>Result: the point under the pointer stays under the pointer, and its surroundings are shown twice as big inside the circle.</div>
+<p>The lens is only offered on large landscape screens with a mouse (<code>xl:landscape</code>). On touch screens there is no pointer to follow.</p>
+
+<h3>Reduce colours</h3>
+<p>See section 17. It is the most mathematical tool.</p>
+
+<h3>Black &amp; white</h3>
+<p><code>BnWTool.tsx</code>. After a "cannot be undone" confirmation:</p>
+<ol>
+  <li>Put back the original colours (from the oldest undo snapshot), so earlier recolouring does not affect the result.</li>
+  <li>Draw the SVG to a PNG on a white background (<code>getFileFromSVG(…, "png", true)</code>).</li>
+  <li>Trace the PNG again in the browser with <code>colorMode: "binary"</code>: the pixels are turned grey with the luminance formula <code>0.299·R + 0.587·G + 0.114·B</code>, then traced with the grayscale preset.</li>
+  <li><code>resetState()</code> and load the new SVG. <code>colorMode</code> is now "binary", so the Reduce and B&amp;W buttons disappear.</li>
+</ol>
+<div class="eg"><b>Why those three numbers?</b> Eyes are most sensitive to green and least to blue. Pure green rgb(0, 255, 0) gives grey 0.587 × 255 ≈ <b>150</b>. Pure blue rgb(0, 0, 255) gives only 0.114 × 255 ≈ <b>29</b>. That matches how bright each one looks.</div>
+<figure>
+  <img src="img/editor-bnw.jpg" alt="The dragon after Black and White: grey tones, toolbar with five tools">
+  <figcaption>After Black &amp; White: the dragon traced again in greys (14 paths). The dock now has 5 tools. Measured time: about 2 s.</figcaption>
+</figure>
+
+<!-- ============================== 17 ============================== -->
+<h2 id="s17"><span class="num">17</span>Reduce colours: k-means in LAB space</h2>
+<p class="kicker">How a slider turns 69 colours into 8 without the picture falling apart.</p>
+<h3>The problem</h3>
+<p>Traced art often has many colours that are almost the same: five slightly different oranges where a designer would use one. That makes recolouring slow, because you must change each one. The tool merges similar colours into groups and gives each group one colour.</p>
+
+<h3>k-means clustering</h3>
+<p><b>k-means</b> splits a set of points into <i>k</i> groups ("clusters"). Here each point is one colour, placed in 3D LAB space (section 7).</p>
+<ol class="steps">
+  <li><b>Start.</b> Choose <i>k</i> starting centres. The editor uses the first <i>k</i> colours in the list (<code>quantizeColors</code> in <code>utils/palette/utils.ts</code>).</li>
+  <li><b>Assign.</b> Put every colour in the group of its nearest centre (smallest ΔE).</li>
+  <li><b>Update.</b> Move each centre to the average of the colours in its group.</li>
+  <li><b>Repeat</b> steps 2 and 3 until no colour changes group.</li>
+</ol>
+<p>The library <b>skmeans</b> does the loop. The editor then builds a <b>colour map</b> from each old colour to its group's centre (converted back to hex), and rewrites <code>pathColors</code> through the map.</p>
+
+<div class="demo">
+  <span class="tag">Demo</span>
+  <h4>k-means on flat points (2D, k = 3)</h4>
+  <p class="kicker">Each press of "Step" does one assign-and-update round. The crosses are the centres. Watch them move into the middle of each group, then stop.</p>
+  <svg id="km" viewBox="0 0 400 260" style="width:100%;max-width:560px;background:#fff;border:1px solid var(--rule);border-radius:10px"></svg>
+  <div class="controls"><button class="b" id="kmStep">Step</button><button class="b ghost" id="kmReset">New points</button><span id="kmTxt" class="mono"></span></div>
+</div>
+
+<div class="eg"><b>Worked example</b> Four oranges and one blue, k = 2. The start centres are the first two colours: orange #1 and orange #2.
+<ul>
+  <li>Assign: the blue is far from both, but it must join one group. It goes to whichever orange is nearer in LAB.</li>
+  <li>Update: that group's centre moves towards the blue.</li>
+  <li>Next round: the oranges near the old centre move to the other group. After a few rounds, one group holds the four oranges (centre = an average orange) and the other holds the blue.</li>
+</ul>
+This also shows a weakness: the result depends on the start centres. If both start centres are oranges, k-means can still end well, but it may need more rounds. A common improvement is "k-means++", which picks start centres far apart.</div>
+
+<h3>The slider schedule</h3>
+<p>The slider does not map one step to one colour. With 69 colours, one step per colour would make a 66-step slider where the first 50 steps all look the same. <code>getReducedColorCount</code> (<code>utils/svg/reduce.ts</code>) builds a table from slider step to target colour count:</p>
+<ul>
+  <li>The slider has at most 20 steps (<code>MAX_STEPS_REDUCE_COLOR</code>) and at least 3 (<code>MIN_STEPS_REDUCE_COLOR</code>).</li>
+  <li>From step 10 down to 3, each step removes exactly one colour (fine control where it is visible).</li>
+  <li>Above step 10 the count falls faster: by an exponential decay if there are more than 50 colours, or by a gentler formula if there are 50 or fewer.</li>
+</ul>
+<table>
+  <tr><th>Slider step</th><th>20</th><th>19</th><th>18</th><th>17</th><th>16</th><th>15</th><th>14</th><th>13</th><th>12</th><th>11</th><th>10 … 3</th></tr>
+  <tr><td>Colours (start: 69)</td><td>69</td><td>60</td><td>51</td><td>44</td><td>39</td><td>34</td><td>28</td><td>22</td><td>16</td><td>11</td><td>10 … 3</td></tr>
+  <tr><td>Colours (start: 30)</td><td>30</td><td>28</td><td>26</td><td>24</td><td>22</td><td>20</td><td>18</td><td>16</td><td>13</td><td>11</td><td>10 … 3</td></tr>
+</table>
+<p class="kicker">These values come from running the real <code>getReducedColorCount</code> function on 69 and 30.</p>
+
+<h3>Why it never loses detail when you slide back</h3>
+<p>The slider is wrapped in <code>TransientTool</code>. When the tool opens, it takes a <b>copy of the state</b>. Every slider move runs k-means on that <b>original copy</b>, not on the last result. So sliding from 3 colours back to 20 brings back the original colours. Only when the tool closes is one undo snapshot saved (if the picture changed).</p>
+
+<div class="grid2">
+  <figure><img src="img/editor-reduce8.jpg" alt="Dragon reduced to 8 colours with palette visible"><figcaption>Slider at step 8: 69 → 8 colours. The palette panel appears (it shows at 10 colours or fewer).</figcaption></figure>
+  <figure><img src="img/editor-reduce3.jpg" alt="Dragon reduced to 3 colours"><figcaption>Slider at step 3: 3 colours. The background and wings merged into one orange.</figcaption></figure>
+</div>
+
+<!-- ============================== 18 ============================== -->
+<h2 id="s18"><span class="num">18</span>Undo and redo</h2>
+<p class="kicker">Two stacks of snapshots. <code>utils/svg/undoRedo.ts</code>.</p>
+<p>A <b>stack</b> is a list where you only add or remove at the top, like a pile of plates. The editor keeps two:</p>
+<ul>
+  <li><b>Before every change</b>, <code>saveCurrentState</code> pushes a snapshot onto the undo stack and empties the redo stack. A snapshot holds <code>svgContent</code> (read live from the canvas), <code>pathList</code>, <code>pathColors</code>, <code>currentColorPalette</code>, <code>uniqueColors</code>, <code>selectedPathIds</code> and <code>selectedColor</code>.</li>
+  <li><b>Undo</b> (<kbd>Ctrl/⌘ Z</kbd>): push the current state onto the redo stack, pop the top of the undo stack and load it.</li>
+  <li><b>Redo</b> (<kbd>Ctrl/⌘ Shift Z</kbd> or <kbd>Ctrl/⌘ Y</kbd>): the mirror image.</li>
+  <li>Undo and redo are turned off while the Reduce slider is open, because that tool manages its own snapshot.</li>
+</ul>
+<div class="eg"><b>Worked example</b>
+<ol>
+  <li>Start. Undo stack: empty. Redo stack: empty.</li>
+  <li>Recolour the wing blue. Snapshot A (wing orange) goes on the undo stack. Undo: [A].</li>
+  <li>Erase path9. Snapshot B (wing blue, path9 present). Undo: [A, B].</li>
+  <li>Press Ctrl+Z. The current state C goes to redo, B is loaded: path9 is back. Undo: [A], Redo: [C].</li>
+  <li>Press Ctrl+Z again: A is loaded, the wing is orange. Undo: [], Redo: [C, B].</li>
+  <li>Now recolour something else: the redo stack is emptied. The old future is gone. Every editor behaves this way.</li>
+</ol></div>
+<p><b>Trade-off:</b> each snapshot stores the full SVG text. For the dragon that is about 135 KB per snapshot. This is simple and reliable but uses memory. The alternative is to store only the change ("command pattern": <i>path6 went from #E56048 to #2B80FF</i>), which is smaller but needs an "undo" function written for every kind of change.</p>
+
+<!-- ============================== 19 ============================== -->
+<h2 id="s19"><span class="num">19</span>Export</h2>
+<p class="kicker">From the live canvas to a file on disk.</p>
+<ul>
+  <li><b>SVG:</b> read <code>#svgContainer svg</code>'s <code>outerHTML</code>, wrap it in a Blob of type <code>image/svg+xml</code>, and download it.</li>
+  <li><b>PNG</b> (<code>getPNGFileFromSVG</code>): find the size (width/height attributes, else the viewBox, else 1080 or 1920 by aspect ratio). Serialise the SVG with <code>XMLSerializer</code>. Load it into an <code>Image</code> through a blob URL. Draw it on a <code>&lt;canvas&gt;</code> of that size (with a white background if asked). Call <code>canvas.toBlob(…, "image/png")</code>.</li>
+</ul>
+<div class="eg"><b>Worked example</b> The traced black-and-white dragon has <code>viewBox="0 0 1024 1024"</code> and no width/height. The PNG export is therefore 1024 × 1024 px. The test run produced exactly that: an 83 KB, 1024 × 1024 RGBA PNG.</div>
+<p>In Brushless, the left rail also has <b>Save</b>, which uploads the result to the user's library (Supabase storage plus a database row, through React Query). The code package leaves Save out because it needs a Brushless account and database.</p>
+
+<!-- ============================== 20 ============================== -->
+<h2 id="s20"><span class="num">20</span>Try it: a mini editor</h2>
+<p class="kicker">A small copy of the editor's logic in plain JavaScript, written for this report. It uses the same store fields, the same tool rules, the same undo stacks and k-means in LAB. The right column shows the store live.</p>
+
+<div class="demo">
+  <span class="tag">Interactive</span>
+  <div id="me">
+    <div class="stage">
+      <div class="canvas"><svg class="art" id="meArt" viewBox="0 0 400 300"></svg></div>
+      <div class="reduce" id="meReduce" hidden>Reduce colours by dragging <input type="range" id="meSlider"><span class="mono" id="meRedTxt"></span></div>
+      <div class="dock" id="meDock">
+        <button data-tool="cursor" class="on">Cursor</button>
+        <button data-tool="eraser">Eraser</button>
+        <button data-tool="eyedropper">Eyedropper</button>
+        <button data-tool="fillbucket">Fill</button>
+        <button data-tool="reduce">Reduce</button>
+      </div>
+    </div>
+    <div class="side">
+      <div style="display:flex;gap:8px;align-items:center"><input type="color" id="mePick" value="#5daa5a"><span class="mono" id="mePickTxt"></span>
+        <span style="margin-left:auto"><button class="b ghost" id="meUndo" style="padding:3px 10px">↶</button> <button class="b ghost" id="meRedo" style="padding:3px 10px">↷</button></span></div>
+      <div><b>Colour palette</b><div class="pal" id="mePal"></div></div>
+      <div><b>Layers</b><div class="layers" id="meLayers"></div></div>
+      <div class="stacks"><div>Undo <span id="meU" class="mono"></span><div id="meUs"></div></div><div>Redo <span id="meR" class="mono"></span><div id="meRs"></div></div></div>
+      <button class="b ghost" id="meReset" style="align-self:flex-start">Reset</button>
+    </div>
+  </div>
+  <h4 style="margin-top:14px">The store, live</h4>
+  <pre class="store" id="meStore"></pre>
+  <p class="kicker">Things to try: click the near green hill, then the far one (Ctrl/⌘ for both), then move the colour picker. Pick Reduce and drag to 4. Erase the sun, then press ↶. Use the Eyedropper on the roof, then fill the door.</p>
+</div>
+
+<!-- ============================== PART C ============================== -->
+<h2 id="s21"><span class="num">21</span>The design</h2>
+<p class="kicker">How the editor looks, and why.</p>
+
+<h3>Layout: a canvas with floating panels</h3>
+<div class="demo">
+  <span class="tag">Diagram</span>
+  <h4>Anatomy of the screen</h4>
+  <svg viewBox="0 0 800 470" style="width:100%;background:#d3d3d3;border-radius:12px">
+    <g font-family="Instrument Sans, sans-serif" font-size="13">
+      <rect x="24" y="190" width="54" height="90" rx="10" fill="#fafafa"/><text x="51" y="216" text-anchor="middle" font-size="18">⤓</text><text x="51" y="252" text-anchor="middle" font-size="18">💾</text>
+      <rect x="250" y="60" width="300" height="300" rx="6" fill="#fafafa"/><rect x="262" y="72" width="276" height="276" fill="#fbe6d7" stroke="#9ca3af"/>
+      <path d="M300 300Q400 230 500 290L500 340L300 340Z" fill="#2e3a4f"/><path d="M330 190L380 150L430 175L470 140L460 210L360 230Z" fill="#0d0d2b"/><path d="M380 150L440 120L470 140L430 175Z" fill="#e56048" stroke="#00ccb8" stroke-width="3"/>
+      <rect x="590" y="16" width="190" height="440" rx="12" fill="#fafafa"/>
+      <rect x="604" y="30" width="162" height="100" rx="6" fill="url(#pk)"/>
+      <defs><linearGradient id="pk" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e56048"/></linearGradient></defs>
+      <rect x="604" y="138" width="162" height="22" rx="4" fill="#e5e7eb"/><text x="685" y="153" text-anchor="middle" font-size="11">#E56048</text>
+      <text x="604" y="190" font-weight="600" fill="#0a0a0a">Color Palette</text>
+      <g><rect x="604" y="200" width="20" height="20" rx="3" fill="#fbe6d7" stroke="#ddd"/><rect x="630" y="200" width="20" height="20" rx="3" fill="#0d0d2b"/><rect x="656" y="200" width="20" height="20" rx="3" fill="#e56048"/><rect x="682" y="200" width="20" height="20" rx="3" fill="#2e3a4f"/></g>
+      <text x="604" y="252" font-weight="600" fill="#0a0a0a">Layers</text>
+      <rect x="604" y="262" width="162" height="28" rx="5" fill="#ccf5f1" stroke="#00ccb8"/><text x="640" y="281">path6</text>
+      <text x="640" y="313">path7</text><text x="640" y="341">path8</text>
+      <rect x="300" y="400" width="210" height="44" rx="10" fill="#fafafa"/><g font-size="15"><text x="318" y="428">↖</text><text x="346" y="428">⌫</text><text x="374" y="428">✎</text><text x="402" y="428">◈</text><text x="430" y="428">⌕</text><text x="458" y="428">◍</text><text x="486" y="428">◐</text></g>
+    </g>
+    <g font-family="Instrument Sans" font-size="12.5" fill="#2b1a22" font-weight="600">
+      <text x="24" y="176">① Export / Save rail</text>
+      <text x="250" y="48">② Canvas (aspect-ratio frame)</text>
+      <text x="590" y="10" dy="0">③ Layers panel</text>
+      <text x="300" y="390">④ Tool dock</text>
+      <text x="100" y="340">teal stroke = selected path</text>
+    </g>
+    <path d="M300 336L395 160" stroke="#2b1a22" stroke-dasharray="3 3" fill="none" opacity=".35"/>
+  </svg>
+</div>
+<table>
+  <tr><th>Part</th><th>Where</th><th>Design choice and reason</th></tr>
+  <tr><td>① Export / Save rail</td><td>Left, centred vertically on wide screens; top-left on small ones</td><td>Actions that finish the job, kept away from editing tools so they are not clicked by mistake.</td></tr>
+  <tr><td>② Canvas</td><td>Centre, on a neutral grey (<code>#D3D3D3</code>) workspace</td><td>Grey does not compete with the art's colours. A checkerboard sits behind the SVG, so transparent areas are visible. The frame size follows the art's aspect ratio and the screen size.</td></tr>
+  <tr><td>③ Layers panel</td><td>Right column</td><td>Top: colour picker and hex field. Middle: palette (only at 10 colours or fewer, so it never becomes a wall of swatches). Bottom: a scrolling list with one row per path, each with a small thumbnail of that path. Undo/redo sit in the panel's corner.</td></tr>
+  <tr><td>④ Tool dock</td><td>Bottom centre</td><td>One row of icon buttons, like Figma or Photoshop's toolbars. The active tool gets a grey background. The Fill picker and the Reduce slider open just above the dock.</td></tr>
+</table>
+
+<h3>Colour and type</h3>
+<table>
+  <tr><th>Token</th><th>Value</th><th>Used for</th></tr>
+  <tr><td>Workspace</td><td><span class="swatch" style="background:#D3D3D3"></span> <code>#D3D3D3</code></td><td>Behind everything</td></tr>
+  <tr><td>Background</td><td><span class="swatch" style="background:#fafafa"></span> <code>hsl(0 0% 98%)</code></td><td>Panels, dock, canvas frame</td></tr>
+  <tr><td>Foreground</td><td><span class="swatch" style="background:#0a0a0a"></span> <code>hsl(0 0% 3.9%)</code></td><td>Text, icons</td></tr>
+  <tr><td>Accent</td><td><span class="swatch" style="background:#00ccb8"></span> <code>hsl(174 100% 40%)</code></td><td>Selected path outline, selected layer row, slider thumb</td></tr>
+  <tr><td>Muted</td><td><span class="swatch" style="background:#737373"></span> <code>hsl(0 0% 45%)</code></td><td>Dividers, hints</td></tr>
+</table>
+<p>The editor uses the app's standard sans-serif type and the BoxIcons set from <code>react-icons</code> (<code>BiSolidPointer</code>, <code>BiSolidEraser</code>, <code>BiSolidEyedropper</code>, <code>BiSolidColorFill</code>, <code>BiSearchAlt</code>, <code>BiSolidColor</code>, <code>BiAdjust</code>). The teal accent was chosen for selection because it rarely appears in illustrations, so the outline stands out on almost any art.</p>
+
+<h3>Details that make it feel like a real tool</h3>
+<ul>
+  <li><b>Custom cursor.</b> With the eraser, eyedropper or fill bucket, the normal pointer is hidden over the canvas and the tool's icon follows the mouse (<code>CustomCursorSvgEditor.tsx</code>), nudged a few pixels so the icon's tip is the hot spot.</li>
+  <li><b>Hover outline.</b> The path under the pointer gets the same teal outline before you click, so you can see what you are about to change.</li>
+  <li><b>Layer thumbnails.</b> Each layer row draws just that path, with its viewBox cropped to the path's <code>getBBox()</code>, so even a tiny shape fills its thumbnail.</li>
+  <li><b>Auto-scroll.</b> Selecting a path on the canvas scrolls its layer row into view.</li>
+  <li><b>Keyboard shortcuts.</b> Undo, redo, export (<kbd>Ctrl/⌘ E</kbd>), save (<kbd>Ctrl/⌘ S</kbd>), delete and <kbd>Esc</kbd> (<code>ConfShortcuts</code>). Single-key tool shortcuts (V, E, I, K, M, R) are defined in config but switched off in the code.</li>
+  <li><b>Leaving the page.</b> If there are edits, the browser asks before closing the tab.</li>
+  <li><b>Tutorial videos.</b> Each tool has a short hover video (<code>/videos/tutorial/*.mp4</code>). The feature exists but is switched off (<code>TUTORIALS_ENABLED = false</code>).</li>
+</ul>
+
+<h3>Responsive behaviour</h3>
+<table>
+  <tr><th>Screen</th><th>What changes</th></tr>
+  <tr><td>Wide (≥1280 px, <code>xl</code>)</td><td>Layers panel always visible on the right. Magnifier and custom cursors available (landscape, with a mouse).</td></tr>
+  <tr><td>Smaller</td><td>The layers panel becomes a drawer. A "Layers" button opens it with a dark overlay; selecting a path on the canvas opens it automatically.</td></tr>
+  <tr><td>Touch devices</td><td>A note under the dock: "Please switch to a desktop device to get a better experience". Tooltips that need hover are hidden.</td></tr>
+  <tr><td>Canvas size</td><td>Set per breakpoint and orientation, from 300 px on a phone to 900 px on a 2560 px monitor (square art).</td></tr>
+</table>
+
+<h3>Production imagery</h3>
+<div class="grid3">
+  <figure><img src="img/prod-example-svg-edit-1.jpg" alt="Example edit 1"></figure>
+  <figure><img src="img/prod-example-svg-edit-2.jpg" alt="Example edit 2"></figure>
+  <figure><img src="img/prod-example-svg-edit-3.jpg" alt="Example edit 3"></figure>
+</div>
+<p class="kicker">The before/after showcase images on the brushless.ai SVG editor page (production assets).</p>
+<figure>
+  <video src="img/prod-demo.mp4" controls muted playsinline></video>
+  <figcaption>The production demo video from the brushless.ai SVG editor page.</figcaption>
+</figure>
+
+<!-- ============================== PART D ============================== -->
+<h2 id="s22"><span class="num">22</span>Testing</h2>
+<p class="kicker">What was run on the code package on 23 December 2026, and what happened.</p>
+<table>
+  <tr><th>#</th><th>Test</th><th>Result</th></tr>
+  <tr><td>1</td><td>TypeScript check (<code>tsc --noEmit</code>)</td><td>Pass, 0 errors</td></tr>
+  <tr><td>2</td><td>Production build (<code>next build</code>)</td><td>Pass</td></tr>
+  <tr><td>3</td><td>Open the dragon sample</td><td>Pass: 74 paths, ids path0–path73, 74 layer rows, 69 unique colours</td></tr>
+  <tr><td>4</td><td>Cursor: click a wing (path6)</td><td>Pass: path6 selected, picker shows its colour <code>#E56048</code></td></tr>
+  <tr><td>5</td><td>Recolour through the hex field</td><td>Pass: wing became <code>#2B80FF</code> (the picker rounded <code>#2B7FFF</code> through its own colour model)</td></tr>
+  <tr><td>6</td><td>Undo, then redo</td><td>Pass: <code>#E56048</code>, then <code>#2B80FF</code> again</td></tr>
+  <tr><td>7</td><td>Eraser on path9</td><td>Pass: exactly path9 removed, 73 paths left</td></tr>
+  <tr><td>8</td><td>Fill bucket with <code>#7C3AED</code> on path4</td><td>Pass: <code>#39746E</code> → <code>#7C3AED</code></td></tr>
+  <tr><td>9</td><td>Eyedropper on path3</td><td>Pass: picked <code>#F4A75C</code> and switched to Fill</td></tr>
+  <tr><td>10</td><td>Reduce slider to steps 15, 8, 3</td><td>Pass: 69 → 34 → 8 → 3 colours (matches the schedule in section 17)</td></tr>
+  <tr><td>11</td><td>Palette swatch + recolour</td><td>Pass: 32 paths selected and recoloured together</td></tr>
+  <tr><td>12</td><td>Undo the whole Reduce session</td><td>Pass: back to 69 colours in one step</td></tr>
+  <tr><td>13</td><td>Black &amp; White</td><td>Pass: re-traced in about 2 s to 14 paths in 5 greys; dock shrank to 5 tools</td></tr>
+  <tr><td>14</td><td>Export SVG and PNG</td><td>Pass: 30 KB SVG with no selection classes; 1024 × 1024 PNG</td></tr>
+  <tr><td>15</td><td>Open a colour PNG (trace in the browser)</td><td><b>Not verified.</b> In the automated test browser the page stopped responding after the upload, even with a 289 × 400 image; one run logged "Failed to load image". See section 23, item 10.</td></tr>
+</table>
+<div class="grid2">
+  <figure><img src="img/editor-select.jpg" alt="Wing selected and recoloured"><figcaption>Test 4–5: wing selected (teal outline) and recoloured.</figcaption></figure>
+  <figure><img src="img/editor-palette.jpg" alt="Palette recolour"><figcaption>Test 11: 32 paths recoloured from one swatch.</figcaption></figure>
+</div>
+
+<h2 id="s23"><span class="num">23</span>Known limits and bugs</h2>
+<p class="kicker">Found while reading and testing the code. These are in the production code too, unless marked. They make good "what I would improve" slides.</p>
+<table>
+  <tr><th>#</th><th>Problem</th><th>Where</th><th>Why it happens</th><th>Suggested fix</th></tr>
+  <tr><td>1</td><td>The undo history is meant to stop at 20 steps, but it never stops growing.</td><td><code>utils/svg/undoRedo.ts</code> line 29</td><td>The code trims the stack with <code>setUndoStack(undoStack.slice(1))</code>, then immediately calls <code>setUndoStack([...undoStack, currentState])</code> with the <i>old</i> array. The second call overwrites the first. After that the length is 21, so <code>length === 20</code> is never true again.</td><td>Build one new array: <code>const next = [...undoStack, s].slice(-20)</code>, then set it once.</td></tr>
+  <tr><td>2</td><td>Black &amp; White can give up to 12 grey levels, not 2.</td><td><code>utils/conversion/image.ts</code> line 96</td><td>The editor settings (<code>numberOfColors: 12</code>) are spread after the binary settings (<code>numberOfColors: 2</code>), so 12 wins. The test produced 5 greys.</td><td>Spread the binary settings last, or skip the colour count from the editor settings in binary mode.</td></tr>
+  <tr><td>3</td><td>After deleting a path, its colour can stay in the palette.</td><td><code>utils/svg/utils.ts</code> line 324</td><td><code>filter((_, key) =&gt; key !== pathId)</code>: the second argument of <code>filter</code> is a number (the index), and it is compared with a string like "path9", so nothing is ever filtered out.</td><td>Build the colour list from the new <code>pathColors</code> after the delete.</td></tr>
+  <tr><td>4</td><td>Hover listeners are never removed.</td><td><code>EraserTool.tsx</code> l.140, <code>FillBucketTool.tsx</code> l.138, <code>EyeDropperTool.tsx</code> l.73</td><td><code>removeEventListener("mouseenter", (e) =&gt; …)</code> passes a <i>new</i> arrow function, which is not the one that was added. Listeners pile up each time the tool is used.</td><td>Pass the same function reference to add and remove.</td></tr>
+  <tr><td>5</td><td>Typing a hex code adds one undo step per keystroke.</td><td><code>ColorPicker.tsx</code> line 120</td><td><code>onInput</code> calls <code>saveCurrentState</code> on every character.</td><td>Save once on focus, or on blur/Enter.</td></tr>
+  <tr><td>6</td><td>Layer thumbnails can go blank after Black &amp; White.</td><td><code>SvgPathPreview.tsx</code> line 25</td><td>The thumbnail reads the path data once per id. B&amp;W reuses the ids path0, path1, … for new shapes, so the effect does not run again.</td><td>Also depend on <code>svgContent</code>.</td></tr>
+  <tr><td>7</td><td>A path with no <code>fill</code> attribute turns black.</td><td><code>SvgEditContainer.tsx</code> line 83</td><td>Colour set by CSS, a <code>style</code> attribute or a parent <code>&lt;g&gt;</code> is not read; the code writes <code>fill="#000000"</code>.</td><td>Use <code>getComputedStyle(path).fill</code> after the SVG is in the page.</td></tr>
+  <tr><td>8</td><td>Only <code>&lt;path&gt;</code> is editable.</td><td><code>SvgEditContainer.tsx</code> line 78</td><td>Circles, rectangles and polygons are drawn but never get an id or a layer.</td><td>Also select <code>circle, rect, ellipse, polygon, polyline</code>.</td></tr>
+  <tr><td>9</td><td>Tool buttons have no accessible names.</td><td><code>ButtonTool.tsx</code></td><td>Icon-only buttons; a screen reader just says "button".</td><td>Add <code>aria-label={tool.label}</code>.</td></tr>
+  <tr><td>10</td><td>PNG upload in the code package could not be verified. <i>(Seen in the code package; production's free tool uses Recraft instead.)</i></td><td><code>utils/conversion/image.ts</code>, intake</td><td>Not isolated. The same tracer and SVGO settings finish in 0.2 s in Node (175 paths). In the test browser the page stopped answering after the upload, and one run logged "Failed to load image" from <code>urlToImageData</code>. It may be the test browser, the image loading step, or main-thread work on a large result. Try it on a normal browser before relying on it.</td><td>Run tracing in a Web Worker; time each stage in the browser; virtualise the layer list.</td></tr>
+</table>
+<div class="note"><b>Limits by design:</b> no move, scale or rotate (the editor changes colours and removes shapes, it does not reshape them); no adding new shapes or text; no gradients; one file at a time.</div>
+
+<!-- ============================== 24 ============================== -->
+<h2 id="s24"><span class="num">24</span>The code package</h2>
+<p class="kicker">What is in the folder, how it differs from production, and how to run it.</p>
+<h3>What is copied and what is new</h3>
+<table>
+  <tr><th>Part</th><th>Status</th></tr>
+  <tr><td>All tools, canvas, layers, palette, colour picker, magnifier, cursor, undo buttons, transient tool</td><td><b>Copied unchanged</b> from Brushless (<code>src/components/layouts/svg/**</code>)</td></tr>
+  <tr><td>Store, types, editor config, undo/redo, reduce, SVG utils, SVGO settings</td><td><b>Copied unchanged</b></td></tr>
+  <tr><td>k-means, LAB conversion, browser tracer</td><td>Copied: only the functions the editor uses. The tracer's server fallback is removed.</td></tr>
+  <tr><td><code>NavbarMenu.tsx</code></td><td>Simplified: Export (SVG, PNG) and "Open another file". Save is removed (needs an account).</td></tr>
+  <tr><td>UI primitives (<code>components/ui/*</code>, <code>BaseTooltip</code>)</td><td><b>New, small stand-ins</b> for the shadcn/Radix components Brushless uses. Same names and props, simpler behaviour.</td></tr>
+  <tr><td>Tutorial hover card, tutorial toggle</td><td>Replaced by stubs; the feature is switched off in production anyway</td></tr>
+  <tr><td><code>src/app/page.tsx</code></td><td><b>New</b>: the intake screen (drop a file or try a sample). Opens the editor in the same tab instead of a new one.</td></tr>
+  <tr><td>Recraft server path, Save, analytics, auth</td><td>Not included (need Brushless keys and services)</td></tr>
+  <tr><td>Samples</td><td><code>public/samples/dragon.svg</code> and <code>lion.svg</code>, from Brushless's own illustrations</td></tr>
+</table>
+<h3>How to run it</h3>
+<ol class="steps">
+  <li>Install <b>Node.js 20</b> or newer.</li>
+  <li>In the folder, run <code>npm install</code>. This downloads the packages in <code>package.json</code> (about 300 MB).</li>
+  <li>Run <code>npm run dev</code> and open <code>http://localhost:3000</code>.</li>
+  <li>Click "Try the Dragon", or drop your own SVG.</li>
+</ol>
+<div class="note">No API key and no account are needed. PNG/JPG input uses the in-browser tracer (see bug 10). An SVG is the reliable input for a live demo.</div>
+
+<!-- ============================== 25 ============================== -->
+<h2 id="s25"><span class="num">25</span>Presentation outline</h2>
+<p class="kicker">A suggested 12-slide structure for about 15 minutes, with what to show on each slide.</p>
+<div class="slide"><div class="n">1</div><div><b>Title.</b> "SVG Editor for Brushless": the name of the tool, the company, the internship dates. One screenshot (<code>img/editor-editor.jpg</code>).</div></div>
+<div class="slide"><div class="n">2</div><div><b>The problem.</b> AI image tools give you a picture you cannot change. Fixing one colour means redrawing in Illustrator. Show a generated image with one wrong colour.</div></div>
+<div class="slide"><div class="n">3</div><div><b>Pixels and vectors.</b> The zoom comparison (section 2). One sentence: "A vector is a list of shapes, so we can change one shape."</div></div>
+<div class="slide"><div class="n">4</div><div><b>Inside an SVG.</b> Five lines of SVG code next to the picture (section 3). Explain the path <code>d</code> commands with the triangle example (section 5).</div></div>
+<div class="slide"><div class="n">5</div><div><b>Architecture.</b> The component diagram (section 11) and the key decision: "the DOM holds the picture, the store holds the facts".</div></div>
+<div class="slide"><div class="n">6</div><div><b>Getting the file in.</b> The new-tab hand-off and the server checks (magic number, sanitising). Shows engineering care (section 12).</div></div>
+<div class="slide"><div class="n">7</div><div><b>The tools.</b> A table of the seven tools and the one line of state each one changes (section 1).</div></div>
+<div class="slide"><div class="n">8</div><div><b>The algorithm: Reduce colours.</b> k-means in LAB, the 2D demo, the 69 → 8 before/after images (section 17).</div></div>
+<div class="slide"><div class="n">9</div><div><b>Undo/redo.</b> Two stacks, the worked example (section 18), and the trade-off of full snapshots.</div></div>
+<div class="slide"><div class="n">10</div><div><b>Live demo.</b> Open the dragon. Select a wing, recolour it, erase a shape, undo, reduce to 4 colours, export. (Rehearse it. Have the screenshots ready as a backup.)</div></div>
+<div class="slide"><div class="n">11</div><div><b>Testing and what I would improve.</b> The test table (section 22) and three bugs from section 23: the undo cap, the B&amp;W colour count, the listener leak. Professors value finding real bugs.</div></div>
+<div class="slide"><div class="n">12</div><div><b>What I learned.</b> SVG and the DOM, React state with a store, colour science (LAB), clustering, and reading a large real codebase.</div></div>
+
+<!-- ============================== 26 ============================== -->
+<h2 id="s26"><span class="num">26</span>Viva questions</h2>
+<p class="kicker">Likely questions, with short answers.</p>
+<details><summary>Why SVG and not PNG for editing?</summary><p>PNG stores pixels, so there are no shapes to select. SVG stores each shape as an element with its own fill, so one shape can be found and changed. SVG also scales without losing quality.</p></details>
+<details><summary>How does the editor know which shape you clicked?</summary><p>Each <code>&lt;path&gt;</code> gets an id (<code>path0</code>, <code>path1</code>, …) when the file is prepared. The tool attaches a click listener to every path; in the handler, <code>event.target</code> is the clicked path and <code>getAttribute("id")</code> gives its id.</p></details>
+<details><summary>Why use a store (Zustand) instead of React's useState?</summary><p>Many components far apart in the tree need the same data: the colour picker, the fill tool, the layers list and the canvas all read <code>selectedColor</code> or <code>pathColors</code>. A store gives one shared copy without passing props through every level.</p></details>
+<details><summary>Why not render every path with React JSX?</summary><p>Traced art can have hundreds of large paths. Re-rendering them through React on every colour change is slow, and it would drop unknown attributes. The editor pastes the SVG with <code>innerHTML</code> and only keeps a small colour table in React state.</p></details>
+<details><summary>What is k-means and why LAB?</summary><p>k-means groups points into k clusters by repeating "assign each point to the nearest centre" and "move each centre to the average of its points". The editor uses LAB because distances in LAB match how different colours look to people; RGB distances do not.</p></details>
+<details><summary>What is the time complexity of one k-means round?</summary><p>O(n · k · d): n colours, k centres, d = 3 dimensions. With 69 colours and k = 8 that is about 1,700 distance calculations per round, which is instant.</p></details>
+<details><summary>How does undo work? What is its memory cost?</summary><p>Before each change, a snapshot of the state (including the full SVG text) is pushed onto an undo stack. Undo pops it and pushes the current state onto a redo stack. Memory grows with SVG size times the number of steps: about 135 KB per step for the dragon.</p></details>
+<details><summary>What is a "transient tool"?</summary><p>A wrapper for tools that change the picture many times in a row, like the slider. It copies the state when the tool opens, lets the tool work from that copy, and saves one undo step when the tool closes, so one Ctrl+Z undoes the whole slider session.</p></details>
+<details><summary>Why open the editor tab before tracing?</summary><p>Browsers allow pop-ups only in direct response to a click. Tracing takes seconds; by then the click no longer counts and the pop-up is blocked. So the tab opens at once on a loading page and is sent to the editor URL when tracing is done.</p></details>
+<details><summary>Why check the file's bytes on the server?</summary><p>The browser's file type comes from the extension and can be faked. The first bytes of a file (its magic number) show the real format. The server never trusts the browser.</p></details>
+<details><summary>Can an SVG be dangerous?</summary><p>Yes. SVG can contain <code>&lt;script&gt;</code> tags and event attributes like <code>onload</code>. Pasting an untrusted SVG with <code>innerHTML</code> could run code. The production server sanitises SVGs from the tracer with a deny-list. A next step would be to sanitise user-uploaded SVGs in the browser too, for example with DOMPurify.</p></details>
+<details><summary>How is the PNG export made?</summary><p>The SVG is serialised to text, loaded into an <code>Image</code> through a blob URL, drawn onto a canvas of the SVG's size, and saved with <code>canvas.toBlob("image/png")</code>.</p></details>
+<details><summary>What would you do next?</summary><p>Fix the bugs in section 23, move tracing into a Web Worker so the page never freezes, support shapes other than paths, sanitise uploaded SVGs, and add move/scale handles.</p></details>
+
+<!-- ============================== 27 ============================== -->
+<h2 id="s27"><span class="num">27</span>Glossary</h2>
+<table>
+  <tr><th style="width:200px">Term</th><th>Meaning</th></tr>
+  <tr><td>Raster</td><td>An image stored as a grid of coloured pixels (PNG, JPG).</td></tr>
+  <tr><td>Vector</td><td>An image stored as shapes described by maths (SVG).</td></tr>
+  <tr><td>SVG</td><td>Scalable Vector Graphics: an XML text format for vector images.</td></tr>
+  <tr><td>Path</td><td>The SVG element that draws any outline from pen commands in its <code>d</code> attribute.</td></tr>
+  <tr><td>viewBox</td><td>The window of SVG coordinates that is stretched to fit the display area.</td></tr>
+  <tr><td>Bézier curve</td><td>A smooth curve defined by a start, an end and control points.</td></tr>
+  <tr><td>Fill / stroke</td><td>The inside colour / the outline colour of a shape.</td></tr>
+  <tr><td>Hex code</td><td>A colour written as #RRGGBB in base 16.</td></tr>
+  <tr><td>LAB (CIELAB)</td><td>A colour space where distance matches perceived difference. L = lightness, a = green–red, b = blue–yellow.</td></tr>
+  <tr><td>ΔE</td><td>The distance between two colours in LAB.</td></tr>
+  <tr><td>k-means</td><td>A clustering algorithm that splits points into k groups around moving centres.</td></tr>
+  <tr><td>Tracing / vectorising</td><td>Turning a raster image into vector paths.</td></tr>
+  <tr><td>Quantisation</td><td>Reducing an image to a small set of colours.</td></tr>
+  <tr><td>DOM</td><td>The tree of objects the browser builds from a page; JavaScript reads and changes it.</td></tr>
+  <tr><td>DOMParser</td><td>A browser API that turns text into a DOM tree.</td></tr>
+  <tr><td>Event listener</td><td>A function the browser calls when something happens, such as a click.</td></tr>
+  <tr><td>React component</td><td>A function that returns part of the user interface.</td></tr>
+  <tr><td>Store (Zustand)</td><td>A shared container of app state that any component can read and update.</td></tr>
+  <tr><td>useEffect</td><td>A React hook that runs code after rendering, when given values change.</td></tr>
+  <tr><td>Stack</td><td>A list where items are added and removed only at the top (last in, first out).</td></tr>
+  <tr><td>Blob / blob URL</td><td>Binary data held in browser memory / a temporary address that points to it.</td></tr>
+  <tr><td>Server action</td><td>A Next.js function that runs on the server but is called like a normal function from the browser.</td></tr>
+  <tr><td>Magic number</td><td>The first bytes of a file, which identify its real format.</td></tr>
+  <tr><td>Sanitise</td><td>Remove anything dangerous (such as scripts) from untrusted input.</td></tr>
+  <tr><td>SVGO</td><td>A tool that optimises SVG files (merges paths, shortens path data).</td></tr>
+  <tr><td>Tailwind CSS</td><td>A CSS framework where styles are written as small class names, like <code>p-2</code> or <code>rounded-lg</code>.</td></tr>
+  <tr><td>Breakpoint</td><td>A screen width at which the layout changes (for example <code>xl</code> = 1280 px).</td></tr>
+</table>
+
+<p class="kicker" style="margin-top:60px">Prepared from the Brushless codebase (main branch, December 2026) and the code package tests. © 604BDD Innovations Inc. For internal and educational use.</p>
+</main>
+</div>
+
+<script>
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+
+/* colour maths: sRGB -> LAB (D65), same method as the `color` library */
+function hexToRgb(h) { h = h.replace("#", ""); if (h.length === 3) h = h.split("").map(c => c + c).join(""); const n = parseInt(h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+function rgbToHex(r, g, b) { return "#" + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("").toUpperCase(); }
+function rgbToLab([r, g, b]) {
+  [r, g, b] = [r, g, b].map(v => { v /= 255; return v > 0.04045 ? Math.pow((v + 0.055) / 1.055, 2.4) : v / 12.92; });
+  let x = (r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047, y = r * 0.2126 + g * 0.7152 + b * 0.0722, z = (r * 0.0193 + g * 0.1192 + b * 0.9505) / 1.08883;
+  const f = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+  return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
+}
+function labToRgb([L, a, bb]) {
+  let y = (L + 16) / 116, x = a / 500 + y, z = y - bb / 200;
+  const fi = t => t ** 3 > 0.008856 ? t ** 3 : (t - 16 / 116) / 7.787;
+  x = fi(x) * 0.95047; y = fi(y); z = fi(z) * 1.08883;
+  let r = x * 3.2406 + y * -1.5372 + z * -0.4986, g = x * -0.9689 + y * 1.8758 + z * 0.0415, b = x * 0.0557 + y * -0.2040 + z * 1.0570;
+  return [r, g, b].map(v => 255 * (v > 0.0031308 ? 1.055 * Math.pow(v, 1 / 2.4) - 0.055 : 12.92 * v));
+}
+const dist = (p, q) => Math.sqrt(p.reduce((s, v, i) => s + (v - q[i]) ** 2, 0));
+
+/* ---------- D1 zoom ---------- */
+(() => {
+  const c = $("#rasterC"), x = c.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0, 0, 32, 32);
+  x.fillStyle = "#d17b36"; x.beginPath(); x.arc(16, 16, 12, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = "#2b1a22"; x.lineWidth = 3; x.lineCap = "round"; x.lineJoin = "round"; x.beginPath(); x.moveTo(9, 17); x.lineTo(14, 22); x.lineTo(23, 11); x.stroke();
+  const s = $("#vecS");
+  $("#zoomR").addEventListener("input", e => { const z = +e.target.value; const px = 64 * z; c.style.width = c.style.height = px + "px"; s.setAttribute("width", px); s.setAttribute("height", px); $("#zoomV").textContent = z + "×"; });
+})();
+
+/* ---------- D2 live code ---------- */
+(() => {
+  const t = $("#codeT"), out = $("#codeOut"), err = $("#codeErr");
+  t.value = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120">
+  <rect x="0" y="0" width="200" height="120" fill="#9FD3E6"/>
+  <circle cx="160" cy="30" r="16" fill="#F7C948"/>
+  <path d="M0 120 L70 40 L140 120 Z" fill="#7A8CA5"/>
+  <path d="M60 120 Q130 70 200 105 V120 Z" fill="#5DAA5A"/>
+</svg>`;
+  const render = () => {
+    const doc = new DOMParser().parseFromString(t.value, "image/svg+xml");
+    if (doc.querySelector("parsererror")) { err.textContent = "The code has an error (check the < > and quotes). The last good picture is shown."; return; }
+    doc.querySelectorAll("script").forEach(n => n.remove());
+    doc.querySelectorAll("*").forEach(n => [...n.attributes].forEach(a => { if (/^on/i.test(a.name)) n.removeAttribute(a.name); }));
+    err.textContent = "";
+    const svg = document.importNode(doc.documentElement, true); svg.style.width = "100%"; svg.style.maxHeight = "260px";
+    out.replaceChildren(svg);
+  };
+  t.addEventListener("input", render); render();
+})();
+
+/* ---------- D3 viewBox ---------- */
+(() => {
+  const scene = g => {
+    el("rect", { x: 0, y: 0, width: 400, height: 240, fill: "#9FD3E6" }, g);
+    el("circle", { cx: 330, cy: 60, r: 28, fill: "#F7C948" }, g);
+    el("path", { d: "M0 240L130 80L260 240Z", fill: "#7A8CA5" }, g);
+    el("path", { d: "M120 240Q260 140 400 210V240Z", fill: "#5DAA5A" }, g);
+    for (let i = 0; i <= 400; i += 50) el("text", { x: i + 2, y: 12, "font-size": 10, fill: "#2b1a22", "font-family": "monospace" }, g).textContent = i;
+  };
+  const full = $("#vbFull"), view = $("#vbView");
+  scene(el("g", {}, full)); scene(el("g", {}, view));
+  const box = el("rect", { fill: "none", stroke: "#d17b36", "stroke-width": 3 }, full);
+  const upd = () => {
+    const x = +$("#vbx").value, y = +$("#vby").value, w = +$("#vbw").value, h = w * 0.6;
+    box.setAttribute("x", x); box.setAttribute("y", y); box.setAttribute("width", w); box.setAttribute("height", h);
+    view.setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
+    const scale = (view.getBoundingClientRect().width || 400) / w;
+    $("#vbLabel").textContent = `viewBox="${x} ${y} ${w} ${Math.round(h)}"  →  1 unit = ${scale.toFixed(2)} screen px`;
+  };
+  ["vbx", "vby", "vbw"].forEach(id => $("#" + id).addEventListener("input", upd)); upd(); addEventListener("resize", upd);
+})();
+
+/* ---------- D4 bezier ---------- */
+(() => {
+  const s = $("#bz");
+  const P = [[40, 180], [90, 30], [300, 30], [360, 180]];
+  const guide = el("path", { stroke: "#d17b36", "stroke-dasharray": "4 4", fill: "none" }, s);
+  const curve = el("path", { stroke: "#2b1a22", "stroke-width": 4, fill: "none", "stroke-linecap": "round" }, s);
+  const dots = P.map((p, i) => { const c = el("circle", { r: i === 0 || i === 3 ? 9 : 8, fill: i === 0 || i === 3 ? "#2b1a22" : "#d17b36", style: "cursor:grab" }, s); return c; });
+  const labels = ["P0", "P1", "P2", "P3"].map(t => { const e = el("text", { "font-size": 12, "font-family": "Instrument Sans", fill: "#7a6a70" }, s); e.textContent = t; return e; });
+  const draw = () => {
+    const d = `M${P[0][0]} ${P[0][1]} C${P[1][0]} ${P[1][1]} ${P[2][0]} ${P[2][1]} ${P[3][0]} ${P[3][1]}`;
+    curve.setAttribute("d", d);
+    guide.setAttribute("d", `M${P[0]}L${P[1]}M${P[3]}L${P[2]}`);
+    P.forEach((p, i) => { dots[i].setAttribute("cx", p[0]); dots[i].setAttribute("cy", p[1]); labels[i].setAttribute("x", p[0] + 12); labels[i].setAttribute("y", p[1] - 10); });
+    $("#bzD").textContent = `d="${d}"`;
+  };
+  let drag = -1;
+  const pt = e => { const r = s.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * 400), Math.round((e.clientY - r.top) / r.height * 220)]; };
+  dots.forEach((c, i) => c.addEventListener("pointerdown", e => { drag = i; c.setPointerCapture(e.pointerId); }));
+  s.addEventListener("pointermove", e => { if (drag < 0) return; const [x, y] = pt(e); P[drag] = [Math.max(5, Math.min(395, x)), Math.max(5, Math.min(215, y))]; draw(); });
+  s.addEventListener("pointerup", () => drag = -1);
+  $("#bzDraw").addEventListener("click", () => {
+    const L = curve.getTotalLength(); curve.style.transition = "none"; curve.style.strokeDasharray = L; curve.style.strokeDashoffset = L;
+    requestAnimationFrame(() => requestAnimationFrame(() => { curve.style.transition = "stroke-dashoffset 1.6s ease"; curve.style.strokeDashoffset = 0; }));
+  });
+  draw();
+})();
+
+/* ---------- D6 colour distance ---------- */
+(() => {
+  const upd = () => {
+    const a = $("#c1").value, b = $("#c2").value; $("#cw1").style.background = a; $("#cw2").style.background = b;
+    const ra = hexToRgb(a), rb = hexToRgb(b);
+    $("#cdist").innerHTML = `RGB distance = ${dist(ra, rb).toFixed(1)}   ·   LAB distance (ΔE) = <b>${dist(rgbToLab(ra), rgbToLab(rb)).toFixed(1)}</b><br>rgb(${ra}) vs rgb(${rb})`;
+  };
+  $("#c1").addEventListener("input", upd); $("#c2").addEventListener("input", upd);
+  $("#pg").addEventListener("click", () => { $("#c1").value = "#00b400"; $("#c2").value = "#00c800"; upd(); });
+  $("#pb").addEventListener("click", () => { $("#c1").value = "#0000b4"; $("#c2").value = "#0000c8"; upd(); });
+  upd();
+})();
+
+/* ---------- D7 DOM click ---------- */
+$("#domS").addEventListener("click", e => {
+  const p = e.target.closest("path"); if (!p) return;
+  const b = p.getBBox();
+  $("#domOut").textContent = `event.target            → <path>\ngetAttribute("id")      → "${p.id}"\ngetAttribute("fill")    → "${p.getAttribute("fill")}"\ngetAttribute("d")       → "${p.getAttribute("d").slice(0, 34)}…"\ngetBBox()               → {x:${b.x.toFixed(0)}, y:${b.y.toFixed(0)}, w:${b.width.toFixed(0)}, h:${b.height.toFixed(0)}}`;
+});
+
+/* ---------- D8 tracing steps ---------- */
+(() => {
+  const N = 16, s = $("#trS"), cell = 160 / N;
+  // a small "picture": sun over a hill on sky, with noisy near-colours
+  const base = (x, y) => { const dx = x - 11, dy = y - 4.5; if (dx * dx + dy * dy < 9) return [247, 201, 72]; if (y > 10 - 2 * Math.sin(x / 5)) return [93, 170, 90]; return [159, 211, 230]; };
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const px = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const c = base(x + .5, y + .5); px.push(c.map(v => v + Math.round((rnd() - .5) * 36))); }
+  const pal = [[159, 211, 230], [247, 201, 72], [93, 170, 90]];
+  const q = px.map(c => { let bi = 0, bd = 1e9; pal.forEach((p, i) => { const d = dist(c, p); if (d < bd) { bd = d; bi = i; } }); return bi; });
+  const txt = [
+    "<b>Step 1. Pixels.</b> A 16 × 16 picture. Look closely: there are many slightly different blues, greens and yellows (noise). The real file has 256 different colours.",
+    "<b>Step 2. Fewer colours.</b> Every pixel is given the nearest colour from a palette of 3 (by distance, as in section 7). Now there are only 3 colours.",
+    "<b>Step 3. Layers.</b> One yes/no mask per colour. Here: the yellow layer. Every yellow pixel is dark, everything else is empty.",
+    "<b>Step 4. Outlines → paths.</b> The tracer walks around the edge of each layer (orange line = the outline it found). Then it smooths the stairs into lines and curves. Each layer becomes one &lt;path&gt; with one fill."
+  ];
+  const draw = st => {
+    s.replaceChildren();
+    for (let i = 0; i < N * N; i++) {
+      const x = i % N, y = (i / N) | 0; let fill;
+      if (st === 0) fill = rgbToHex(...px[i]); else if (st === 1) fill = rgbToHex(...pal[q[i]]); else fill = q[i] === 1 ? "#2b1a22" : "#f4eee2";
+      if (st === 3) fill = rgbToHex(...pal[q[i]]);
+      el("rect", { x: x * cell, y: y * cell, width: cell + .3, height: cell + .3, fill }, s);
+    }
+    if (st >= 2) {
+      let d = ""; const isY = (x, y) => x >= 0 && y >= 0 && x < N && y < N && q[y * N + x] === 1;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (isY(x, y)) {
+        if (!isY(x, y - 1)) d += `M${x * cell} ${y * cell}h${cell}`; if (!isY(x, y + 1)) d += `M${x * cell} ${(y + 1) * cell}h${cell}`;
+        if (!isY(x - 1, y)) d += `M${x * cell} ${y * cell}v${cell}`; if (!isY(x + 1, y)) d += `M${(x + 1) * cell} ${y * cell}v${cell}`;
+      }
+      if (st === 3) { el("path", { d, stroke: "#d17b36", "stroke-width": 2, fill: "none" }, s); el("circle", { cx: 11 * cell, cy: 4.5 * cell, r: 3 * cell, fill: "none", stroke: "#2b1a22", "stroke-width": 1.5, "stroke-dasharray": "3 3" }, s); }
+    }
+    $("#trTxt").innerHTML = txt[st] + (st === 3 ? "<br><br>Dashed circle: the smooth curve the tracer fits to the staircase outline." : "");
+    document.querySelectorAll("[data-ts]").forEach(b => b.classList.toggle("ghost", +b.dataset.ts !== st));
+  };
+  document.querySelectorAll("[data-ts]").forEach(b => b.addEventListener("click", () => draw(+b.dataset.ts)));
+  draw(0);
+})();
+
+/* ---------- architecture animation ---------- */
+(() => {
+  const dot = $("#archDot"), msg = $("#archMsg");
+  const steps = [
+    [325, 277, "1. User clicks a wing on the canvas (CursorTool's click listener on the <path>)"],
+    [725, 123, "2. setSelectedPathIds([\"path6\"]) and setSelectedColor(\"#E56048\") → the store"],
+    [735, 277, "3. Layering re-renders: path6 row highlighted, picker shows #E56048"],
+    [735, 277, "4. User drags the picker → setPathColors({...path6: \"#2B80FF\"})"],
+    [725, 123, "5. pathColors changed in the store"],
+    [325, 277, "6. ItemSvgCanvas effect writes fill=\"#2B80FF\" onto <path id=path6>"],
+    [325, 377, "7. The <svg> in the DOM updates; the wing turns blue"]
+  ];
+  let timer;
+  $("#archPlay").addEventListener("click", () => {
+    clearTimeout(timer); let i = 0; dot.setAttribute("opacity", 1); dot.style.transition = "cx .7s ease, cy .7s ease";
+    const go = () => { if (i >= steps.length) { timer = setTimeout(() => { dot.setAttribute("opacity", 0); msg.textContent = ""; }, 2200); return; } const [x, y, t] = steps[i++]; dot.setAttribute("cx", x); dot.setAttribute("cy", y); dot.style.cx = x; dot.style.cy = y; msg.textContent = t; timer = setTimeout(go, 1900); };
+    go();
+  });
+})();
+
+/* ---------- k-means 2D ---------- */
+(() => {
+  const s = $("#km"); let pts, cen, round, cols = ["#d17b36", "#2b1a22", "#00a896"];
+  const reset = () => {
+    const blobs = [[90, 80], [300, 70], [200, 200]]; pts = [];
+    blobs.forEach(([bx, by]) => { for (let i = 0; i < 14; i++) pts.push({ x: bx + (Math.random() - .5) * 110, y: by + (Math.random() - .5) * 80, g: -1 }); });
+    cen = [pts[0], pts[1], pts[2]].map(p => ({ x: p.x, y: p.y })); round = 0; draw("Start: centres = the first 3 points (same rule as the editor).");
+  };
+  const draw = t => {
+    s.replaceChildren();
+    pts.forEach(p => el("circle", { cx: p.x, cy: p.y, r: 6, fill: p.g < 0 ? "#cbbfc3" : cols[p.g] }, s));
+    cen.forEach((c, i) => { el("path", { d: `M${c.x - 9} ${c.y - 9}L${c.x + 9} ${c.y + 9}M${c.x + 9} ${c.y - 9}L${c.x - 9} ${c.y + 9}`, stroke: cols[i], "stroke-width": 4 }, s); });
+    $("#kmTxt").textContent = t;
+  };
+  $("#kmStep").addEventListener("click", () => {
+    let moved = 0;
+    pts.forEach(p => { let bi = 0, bd = 1e9; cen.forEach((c, i) => { const d = Math.hypot(p.x - c.x, p.y - c.y); if (d < bd) { bd = d; bi = i; } }); if (p.g !== bi) moved++; p.g = bi; });
+    cen = cen.map((c, i) => { const m = pts.filter(p => p.g === i); return m.length ? { x: m.reduce((s, p) => s + p.x, 0) / m.length, y: m.reduce((s, p) => s + p.y, 0) / m.length } : c; });
+    round++; draw(moved ? `Round ${round}: ${moved} point(s) changed group; centres moved to the averages.` : `Round ${round}: no point changed group. Done.`);
+  });
+  $("#kmReset").addEventListener("click", reset); reset();
+})();
+
+/* ---------- mini editor ---------- */
+(() => {
+  const SCENE = [
+    ["M0 0H400V300H0Z", "#9FD3E6"],
+    ["M302 60a28 28 0 1 0 56 0a28 28 0 1 0 -56 0Z", "#F7C948"],
+    ["M40 70a14 14 0 0 1 26 -8a16 16 0 0 1 30 6a12 12 0 0 1 -2 24H46a12 12 0 0 1 -6 -22Z", "#FFFFFF"],
+    ["M0 210L90 90L170 200L250 70L400 215V300H0Z", "#7A8CA5"],
+    ["M250 70L222 115L240 108L252 120L266 106L280 112Z", "#F4F6F8"],
+    ["M0 230Q100 180 220 225T400 220V300H0Z", "#6DBE6A"],
+    ["M0 262Q140 215 280 255T400 250V300H0Z", "#5DAA5A"],
+    ["M60 205H150V265H60Z", "#E8D3B0"],
+    ["M50 207L105 165L160 207Z", "#C0503A"],
+    ["M95 230H115V265H95Z", "#7B4B2A"],
+    ["M125 222H142V239H125Z", "#A7DDF0"],
+    ["M300 215H312V262H300Z", "#7F4E2C"],
+    ["M306 150L270 222H342Z", "#3F8F4A"]
+  ];
+  const art = $("#meArt");
+  let S; // the store (same field names as useSvgEditStore)
+  const freshStore = () => {
+    const pathColors = {}, pathList = [];
+    SCENE.forEach((p, i) => { pathColors["path" + i] = p[1]; pathList.push("path" + i); });
+    return { toolActive: "cursor", pathList, pathColors, uniqueColors: uniq(pathColors), selectedPathIds: [], selectedColor: SCENE[0][1], undoStack: [], redoStack: [] };
+  };
+  function uniq(pc) { return [...new Set(Object.values(pc))]; }
+  const snap = () => ({ pathList: [...S.pathList], pathColors: { ...S.pathColors }, uniqueColors: [...S.uniqueColors], selectedPathIds: [...S.selectedPathIds], selectedColor: S.selectedColor });
+  const save = () => { S.undoStack.push(snap()); S.redoStack = []; };
+  const load = st => Object.assign(S, JSON.parse(JSON.stringify(st)));
+  let local = null; // TransientTool's local copy for Reduce
+
+  function quantize(colors, k) { // same idea as quantizeColors: skmeans in LAB, init = first k colours
+    const lab = colors.map(c => rgbToLab(hexToRgb(c)));
+    let cen = lab.slice(0, k).map(v => [...v]), idx = new Array(lab.length).fill(-1);
+    for (let it = 0; it < 50; it++) {
+      let changed = false;
+      lab.forEach((v, i) => { let bi = 0, bd = 1e9; cen.forEach((c, j) => { const d = dist(v, c); if (d < bd) { bd = d; bi = j; } }); if (idx[i] !== bi) { idx[i] = bi; changed = true; } });
+      cen = cen.map((c, j) => { const m = lab.filter((_, i) => idx[i] === j); return m.length ? [0, 1, 2].map(a => m.reduce((s, v) => s + v[a], 0) / m.length) : c; });
+      if (!changed) break;
+    }
+    const hex = cen.map(c => rgbToHex(...labToRgb(c))), map = {};
+    colors.forEach((c, i) => map[c] = hex[idx[i]]);
+    return map;
+  }
+
+  function render() {
+    art.replaceChildren();
+    S.pathList.forEach(id => {
+      const i = +id.slice(4);
+      const p = el("path", { d: SCENE[i][0], fill: S.pathColors[id], id: "me-" + id }, art);
+      if (S.selectedPathIds.includes(id)) p.classList.add("sel");
+      p.addEventListener("mouseenter", () => p.classList.add("hover"));
+      p.addEventListener("mouseleave", () => p.classList.remove("hover"));
+      p.addEventListener("mousedown", e => onPath(e, id));
+      p.addEventListener("mouseover", e => { if (dragging && (S.toolActive === "eraser" || S.toolActive === "fillbucket")) onPath(e, id, true); });
+    });
+    // side panel
+    $("#mePick").value = S.selectedColor.length === 7 ? S.selectedColor.toLowerCase() : "#000000";
+    $("#mePickTxt").textContent = S.selectedColor;
+    const pal = $("#mePal"); pal.replaceChildren();
+    if (S.uniqueColors.length <= 10) S.uniqueColors.forEach(c => { const sw = document.createElement("span"); sw.style.background = c; sw.title = c; sw.style.outline = c === S.selectedColor ? "2px solid #2b1a22" : ""; sw.onclick = () => { S.selectedColor = c; S.selectedPathIds = Object.keys(S.pathColors).filter(k => S.pathColors[k] === c); setTool("cursor"); }; pal.appendChild(sw); });
+    else pal.innerHTML = `<span style="width:auto;border:0;cursor:default;color:#7a6a70">hidden: ${S.uniqueColors.length} colours (&gt;10)</span>`;
+    const L = $("#meLayers"); L.replaceChildren();
+    S.pathList.forEach(id => { const r = document.createElement("div"); r.className = "layer" + (S.selectedPathIds.includes(id) ? " sel" : ""); r.innerHTML = `<span class="swatch" style="background:${S.pathColors[id]}"></span>${id}`; r.onclick = e => { select(id, e.ctrlKey || e.metaKey); setTool("cursor"); }; L.appendChild(r); });
+    $("#meU").textContent = S.undoStack.length; $("#meR").textContent = S.redoStack.length;
+    $("#meUs").innerHTML = S.undoStack.slice(-8).map(() => '<div class="cell"></div>').join("");
+    $("#meRs").innerHTML = S.redoStack.slice(-8).map(() => '<div class="cell r"></div>').join("");
+    $("#meUndo").disabled = !S.undoStack.length || S.toolActive === "reduce"; $("#meRedo").disabled = !S.redoStack.length || S.toolActive === "reduce";
+    document.querySelectorAll("#meDock button").forEach(b => b.classList.toggle("on", b.dataset.tool === S.toolActive));
+    const view = { toolActive: S.toolActive, selectedPathIds: S.selectedPathIds, selectedColor: S.selectedColor, uniqueColors: S.uniqueColors, pathList: `[${S.pathList.length} ids]`, pathColors: S.pathColors, undoStack: `[${S.undoStack.length} snapshots]`, redoStack: `[${S.redoStack.length} snapshots]` };
+    $("#meStore").textContent = JSON.stringify(view, null, 1).replace(/\n\s+(?=["\]}])/g, m => m).slice(0, 2400);
+  }
+  function select(id, multi) {
+    if (multi) S.selectedPathIds = S.selectedPathIds.includes(id) ? S.selectedPathIds.filter(x => x !== id) : [...S.selectedPathIds, id];
+    else S.selectedPathIds = [id];
+    S.selectedColor = S.pathColors[id]; render();
+  }
+  let dragging = false;
+  addEventListener("mouseup", () => dragging = false);
+  function onPath(e, id, viaDrag) {
+    const t = S.toolActive;
+    if (t === "cursor") { if (!viaDrag) select(id, e.ctrlKey || e.metaKey); return; }
+    if (t === "eyedropper") { S.selectedColor = S.pathColors[id]; setTool("fillbucket"); return; }
+    if (t === "eraser" || t === "fillbucket") {
+      if (!viaDrag) { save(); dragging = true; }
+      if (t === "eraser") { delete S.pathColors[id]; S.pathList = S.pathList.filter(x => x !== id); S.selectedPathIds = S.selectedPathIds.filter(x => x !== id); }
+      else S.pathColors[id] = S.selectedColor;
+      S.uniqueColors = uniq(S.pathColors); render();
+    }
+  }
+  function setTool(t) {
+    if (S.toolActive === "reduce" && t !== "reduce") { // TransientTool destruction: save one snapshot if changed
+      if (JSON.stringify(local.pathColors) !== JSON.stringify(S.pathColors)) { S.undoStack = local.undoStack.concat([localSnapshot]); S.redoStack = []; }
+      $("#meReduce").hidden = true; local = null;
+    }
+    S.toolActive = t;
+    if (t !== "cursor") S.selectedPathIds = [];
+    if (t === "reduce") {
+      local = JSON.parse(JSON.stringify(S)); localSnapshot = snap();
+      const n = local.uniqueColors.length, sl = $("#meSlider");
+      $("#meReduce").hidden = false;
+      if (n <= 3) { sl.hidden = true; $("#meRedTxt").textContent = " Need more than 3 colours to reduce."; }
+      else { sl.hidden = false; sl.min = 3; sl.max = n; sl.value = n; $("#meRedTxt").textContent = ` ${n} colours`; }
+    }
+    render();
+  }
+  let localSnapshot = null;
+  $("#meSlider").addEventListener("input", e => {
+    const k = +e.target.value; const map = quantize(local.uniqueColors, k);
+    S.pathColors = {}; Object.keys(local.pathColors).forEach(id => S.pathColors[id] = map[local.pathColors[id]]);
+    S.uniqueColors = uniq(S.pathColors); $("#meRedTxt").textContent = ` target ${k} → ${S.uniqueColors.length} colours`; render();
+  });
+  $("#mePick").addEventListener("input", e => {
+    const c = e.target.value.toUpperCase();
+    if (S.toolActive === "fillbucket") { S.selectedColor = c; render(); return; }
+    if (!S.selectedPathIds.length) { S.selectedColor = c; render(); return; }
+    if (!pickerSaved) { save(); pickerSaved = true; }
+    S.selectedPathIds.forEach(id => S.pathColors[id] = c); S.selectedColor = c; S.uniqueColors = uniq(S.pathColors); render();
+  });
+  let pickerSaved = false; $("#mePick").addEventListener("change", () => pickerSaved = false); $("#mePick").addEventListener("focus", () => pickerSaved = false);
+  const undo = () => { if (!S.undoStack.length || S.toolActive === "reduce") return; S.redoStack.push(snap()); const prev = S.undoStack.pop(); const u = S.undoStack, r = S.redoStack; load(prev); S.undoStack = u; S.redoStack = r; render(); };
+  const redo = () => { if (!S.redoStack.length || S.toolActive === "reduce") return; S.undoStack.push(snap()); const nx = S.redoStack.pop(); const u = S.undoStack, r = S.redoStack; load(nx); S.undoStack = u; S.redoStack = r; render(); };
+  $("#meUndo").onclick = undo; $("#meRedo").onclick = redo;
+  $("#meDock").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setTool(b.dataset.tool); });
+  $("#meReset").onclick = () => { S = freshStore(); $("#meReduce").hidden = true; local = null; render(); };
+  S = freshStore(); render();
+})();
+</script>
+</body>
+</html>
